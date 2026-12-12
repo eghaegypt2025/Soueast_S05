@@ -1,0 +1,2426 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Soueast S05 Care - نظام إدارة وصيانة سيارات ساويست</title>
+
+  <!-- Google Fonts: Cairo & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            orange: {
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c'
+            }
+          },
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Full Fallback & Base Theme Styling - Default Clean Light Theme */
+    *, ::before, ::after {
+      box-sizing: border-box;
+      border-color: #e2e8f0;
+    }
+    html, body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f97316;
+    }
+
+    /* Compact Form Inputs */
+    .compact-input {
+      width: 100%;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 0.5rem;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.75rem;
+      color: #0f172a;
+      outline: none;
+      transition: all 0.15s ease-in-out;
+    }
+    .compact-input:focus {
+      border-color: #f97316;
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+    }
+    html.dark .compact-input {
+      background-color: #101520;
+      border-color: #1e293b;
+      color: #f8fafc;
+    }
+
+    /* Active Nav Item */
+    .nav-btn.active {
+      background-color: #fff7ed !important;
+      color: #ea580c !important;
+      border-color: #fed7aa !important;
+      font-weight: 700;
+    }
+    html.dark .nav-btn.active {
+      background-color: rgba(249, 115, 22, 0.15) !important;
+      color: #f97316 !important;
+      border-color: rgba(249, 115, 22, 0.35) !important;
+    }
+
+    /* Glow Elements */
+    .glow-orange {
+      box-shadow: 0 0 15px -2px rgba(249, 115, 22, 0.25);
+    }
+
+    /* Tabs transitions */
+    .tab-content {
+      animation: fadeIn 0.18s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dark Mode Overrides */
+    html.dark body {
+      background-color: #0b0f17;
+      color: #f1f5f9;
+    }
+    html.dark *, html.dark ::before, html.dark ::after {
+      border-color: #1e293b;
+    }
+
+    /* Printing rules */
+    @media print {
+      aside, header, #sidebarBackdrop, button, .no-print {
+        display: none !important;
+      }
+      main {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .tab-content {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-[#0b0f17] dark:text-slate-100 antialiased selection:bg-orange-500 selection:text-white">
+
+  <!-- Mobile Top Bar -->
+  <header class="lg:hidden sticky top-0 z-40 bg-white/95 dark:bg-[#0d121c]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center justify-between shadow-xs">
+    <div class="flex items-center gap-2">
+      <button onclick="toggleSidebar()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:text-slate-900 transition">
+        <i class="fa-solid fa-bars text-sm"></i>
+      </button>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+        <span class="font-extrabold text-sm text-orange-600 dark:text-orange-500 tracking-wider font-mono">SOUEAST S05</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openOdometerModal()" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
+        <span id="mobileTopKmDisplay">0</span> كم
+      </button>
+      <button onclick="toggleTheme()" class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:text-orange-500 transition">
+        <i class="fa-solid fa-moon text-xs" id="themeIconMobile"></i>
+      </button>
+    </div>
+  </header>
+
+  <div class="flex min-h-screen">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="mainSidebar" class="fixed inset-y-0 right-0 z-50 w-60 bg-white dark:bg-[#0d121c] border-l border-slate-200 dark:border-slate-800/90 transform translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between shadow-lg lg:shadow-none">
+      
+      <!-- Top Brand & Navigation -->
+      <div>
+        <div class="p-3.5 border-b border-slate-200 dark:border-slate-800/90 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white text-xs shadow-md glow-orange">
+              <i class="fa-solid fa-car-side"></i>
+            </div>
+            <div>
+              <h1 class="text-xs font-black tracking-wider font-mono text-slate-900 dark:text-white">SOUEAST <span class="text-orange-500">S05</span></h1>
+              <p class="text-[9px] text-slate-500 dark:text-slate-400">نظام المتابعة والصيانة الذكي</p>
+            </div>
+          </div>
+          <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-slate-700 dark:hover:text-white text-xs">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Odometer Widget Inside Sidebar -->
+        <div class="p-2.5 m-2.5 rounded-lg bg-slate-50 dark:bg-[#111724] border border-slate-200 dark:border-slate-800 text-center">
+          <span class="text-[9px] text-slate-500 dark:text-slate-400 font-medium block mb-0.5">عداد المسافات الحالي</span>
+          <div class="flex items-center justify-center gap-1">
+            <span id="sidebarKmDisplay" class="font-mono text-base font-extrabold text-slate-900 dark:text-white tracking-tight">0</span>
+            <span class="text-[10px] text-orange-500 font-bold">كم</span>
+          </div>
+          <button onclick="openOdometerModal()" class="mt-1.5 w-full py-1 text-[10px] text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-700/80 rounded border border-slate-300 dark:border-slate-700/60 transition flex items-center justify-center gap-1 font-sans shadow-xs">
+            <i class="fa-solid fa-pen text-[9px] text-orange-500"></i> تعديل العداد
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="px-2 space-y-0.5">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn active w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 transition border border-transparent">
+            <i class="fa-solid fa-chart-pie w-4 text-[11px] text-orange-500"></i>
+            <span>لوحة التحكم والمؤشرات</span>
+          </button>
+
+          <button onclick="switchTab('ai-scanner')" id="nav-ai-scanner" class="nav-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 transition border border-transparent">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-camera-viewfinder w-4 text-[11px] text-amber-500"></i>
+              <span>فحص طبلون السيارة (AI)</span>
+            </div>
+            <span class="text-[8px] bg-orange-100 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400 px-1 rounded font-mono font-bold">Vision</span>
+          </button>
+
+          <button onclick="switchTab('schedule')" id="nav-schedule" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 transition border border-transparent">
+            <i class="fa-solid fa-calendar-check w-4 text-[11px] text-orange-500"></i>
+            <span>جدول الصيانة الأصلي</span>
+          </button>
+
+          <button onclick="switchTab('agency-history')" id="nav-agency-history" class="nav-btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 transition border border-transparent">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-award w-4 text-[11px] text-emerald-500"></i>
+              <span>صيانات التوكيل المعتمدة</span>
+            </div>
+            <span id="agencyBadgeCount" class="text-[9px] bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 px-1 rounded font-mono">0</span>
+          </button>
+
+          <button onclick="switchTab('fuel')" id="nav-fuel" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 transition border border-transparent">
+            <i class="fa-solid fa-gas-pump w-4 text-[11px] text-orange-500"></i>
+            <span>تعبئة الوقود (AI OCR)</span>
+          </button>
+
+          <button onclick="switchTab('notes')" id="nav-notes" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 transition border border-transparent">
+            <i class="fa-solid fa-wrench w-4 text-[11px] text-sky-500"></i>
+            <span>الملاحظات والإصلاحات</span>
+          </button>
+
+          <button onclick="switchTab('checklist')" id="nav-checklist" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 transition border border-transparent">
+            <i class="fa-solid fa-list-check w-4 text-[11px] text-indigo-500"></i>
+            <span>الفحص الدوري السريع</span>
+          </button>
+
+          <button onclick="switchTab('backup')" id="nav-backup" class="nav-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 transition border border-transparent">
+            <i class="fa-brands fa-github w-4 text-[11px] text-slate-500 dark:text-slate-400"></i>
+            <span>النسخ الاحتياطي و GitHub</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div class="p-2.5 border-t border-slate-200 dark:border-slate-800/90 space-y-1.5">
+        <div id="systemIntegrityBadge" class="px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 flex items-center justify-between text-[9px] font-mono text-emerald-700 dark:text-emerald-400">
+          <span class="flex items-center gap-1"><i class="fa-solid fa-shield-check"></i> فحص النظام: سليم</span>
+          <span id="integrityFunctionCount">100%</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleTheme()" class="flex-1 py-1 px-2 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[10px] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1">
+            <i class="fa-solid fa-moon text-[10px]" id="themeIconSidebar"></i> <span>المظهر</span>
+          </button>
+          <button onclick="window.print()" class="flex-1 py-1 px-2 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[10px] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1">
+            <i class="fa-solid fa-print text-[10px]"></i> <span>طباعة</span>
+          </button>
+        </div>
+        <button onclick="confirmResetAllData()" class="w-full py-1 text-[9px] text-rose-500/80 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded transition text-center flex items-center justify-center gap-1">
+          <i class="fa-solid fa-trash-can text-[8px]"></i> تصفير جميع البيانات
+        </button>
+      </div>
+    </aside>
+
+    <!-- Overlay for mobile sidebar -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 lg:mr-60 p-2.5 sm:p-4 max-w-6xl mx-auto w-full transition-all">
+
+      <!-- ==========================================
+           TAB 1: DASHBOARD
+           ========================================== -->
+      <section id="tab-dashboard" class="tab-content space-y-2.5">
+        
+        <!-- Top Compact Hero Card -->
+        <div class="relative overflow-hidden rounded-xl bg-white dark:bg-[#101520] p-3 border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[9px] font-bold bg-orange-100 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400 border border-orange-200 dark:border-orange-500/30 uppercase tracking-widest font-mono">SUV Compact</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">نظام المتابعة الشامل</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-1 font-mono tracking-tight flex items-center gap-2">
+                SOUEAST <span class="text-orange-500">S05</span>
+              </h2>
+            </div>
+            
+            <div class="flex items-center gap-2">
+              <button onclick="openOdometerModal()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                <i class="fa-solid fa-gauge text-[10px]"></i> تحديث العداد
+              </button>
+              <button onclick="openAgencyServiceModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                <i class="fa-solid fa-plus text-[10px]"></i> تسجيل صيانة توكيل
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DUAL SMART REMINDER (10,000 KM OR 8 MONTHS) -->
+        <div id="dualReminderCard" class="rounded-xl border p-3 transition-all duration-200 bg-white dark:bg-[#101520] border-slate-200 dark:border-slate-800 shadow-xs">
+          <!-- Dynamic Content Rendered via JS -->
+        </div>
+
+        <!-- Key Metrics Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <!-- Metric 1: Current Km -->
+          <div class="bg-white dark:bg-[#101520] p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+            <span class="text-[10px] text-slate-500 dark:text-slate-400">العداد الحالي</span>
+            <div class="mt-1">
+              <span id="dashOdometerVal" class="text-base font-extrabold font-mono text-slate-900 dark:text-white">0</span>
+              <span class="text-[10px] text-orange-500 font-bold mr-1">كم</span>
+            </div>
+          </div>
+          <!-- Metric 2: Next Service -->
+          <div class="bg-white dark:bg-[#101520] p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+            <span class="text-[10px] text-slate-500 dark:text-slate-400">الصيانة المستهدفة</span>
+            <div class="mt-1">
+              <span id="dashNextServiceKm" class="text-base font-extrabold font-mono text-orange-600 dark:text-orange-400">1,000</span>
+              <span class="text-[10px] text-slate-400 mr-1">كم</span>
+            </div>
+          </div>
+          <!-- Metric 3: Fuel Efficiency -->
+          <div class="bg-white dark:bg-[#101520] p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+            <span class="text-[10px] text-slate-500 dark:text-slate-400">معدل الاستهلاك</span>
+            <div class="mt-1">
+              <span id="dashFuelRate" class="text-base font-extrabold font-mono text-emerald-600 dark:text-emerald-400">--</span>
+              <span class="text-[10px] text-slate-400 mr-1">كم/لتر</span>
+            </div>
+          </div>
+          <!-- Metric 4: Last Agency Service -->
+          <div class="bg-white dark:bg-[#101520] p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+            <span class="text-[10px] text-slate-500 dark:text-slate-400">آخر صيانة بالتوكيل</span>
+            <div class="mt-1">
+              <span id="dashLastAgencyDisplay" class="text-xs font-bold text-slate-700 dark:text-slate-200">لا يوجد سجل</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Split Columns -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
+          <!-- Next Service Items Checklist -->
+          <div class="lg:col-span-2 bg-white dark:bg-[#101520] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+            <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+              <h3 class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-list-check text-orange-500 text-[11px]"></i> بنود الفحص والتغيير في الصيانة القادمة (<span id="dashUpcomingStageLabel" class="text-orange-600 dark:text-orange-400">1,000 كم</span>)
+              </h3>
+              <button onclick="switchTab('schedule')" class="text-[10px] text-orange-600 dark:text-orange-400 hover:underline">عرض الجدول بالكامل &larr;</button>
+            </div>
+            <div id="dashUpcomingItemsList" class="space-y-1 text-xs">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Quick AI Assistant & Advice -->
+          <div class="bg-white dark:bg-[#101520] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                  <div class="w-6 h-6 rounded bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-robot"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-bold text-slate-800 dark:text-white">التقرير والتحليل الذكي الفوري</h4>
+                    <p class="text-[9px] text-slate-500 dark:text-slate-400">تشخيص فني وبند المراقبة والتدقيق</p>
+                  </div>
+                </div>
+                <span class="text-[8px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">OBD2 Ready</span>
+              </div>
+
+              <!-- Structured & Styled AI Report Container -->
+              <div id="dashAiInsightText" class="space-y-2 text-[11px] leading-relaxed">
+                <!-- Card 1: Engine & Fuel -->
+                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
+                  <div class="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100 mb-0.5">
+                    <i class="fa-solid fa-engine text-orange-500 text-[10px]"></i>
+                    <span>1. المحرك والوقود الموصى به</span>
+                  </div>
+                  <p class="text-slate-600 dark:text-slate-300 text-[10.5px]">الالتزام ببنزين <strong>92</strong> حسب دليل المالك، مع استخدام زيت تخليقي بالكامل (5W-30 / 5W-40) لحماية شاحن التيربو.</p>
+                </div>
+
+                <!-- Card 2: Transmission -->
+                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
+                  <div class="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100 mb-0.5">
+                    <i class="fa-solid fa-gears text-sky-500 text-[10px]"></i>
+                    <span>2. ناقل الحركة (الفتيس الأوتوماتيك)</span>
+                  </div>
+                  <p class="text-slate-600 dark:text-slate-300 text-[10.5px]">يلزم تغيير <strong>مصفاة الفتيس الأوتوماتيك</strong> بالتزامن مع تغيير زيت الفتيس (خاصة لطرازات 1600cc).</p>
+                </div>
+
+                <!-- Card 3: OBD2 & Monitoring Audit -->
+                <div class="p-2 rounded-lg bg-orange-50/70 dark:bg-orange-500/10 border border-orange-200/80 dark:border-orange-500/30">
+                  <div class="flex items-center gap-1.5 font-bold text-orange-700 dark:text-orange-400 mb-1">
+                    <i class="fa-solid fa-laptop-medical text-[10px]"></i>
+                    <span>3. التعامل مع أجهزة الفحص وبند المراقبة والتدقيق</span>
+                  </div>
+                  <ul class="space-y-1 text-[10px] text-slate-700 dark:text-slate-300 list-disc list-inside">
+                    <li><strong>قراءة الأعطال (DTCs):</strong> فحص الأكواد المخزنة والحالية قبل مسحها لتحديد السبب الجذري.</li>
+                    <li><strong>المراقبة والتدقيق الحي (Live Data):</strong> تدقيق قيم حساس الأكسجين، ضغط التيربو، حرارة سائل التبريد، ونسب تصحيح الوقود (Fuel Trim).</li>
+                    <li><strong>المعايرة (Reset/Adaptation):</strong> عدم إجراء إعادة ضبط عشوائية للبوابة أو الفتيس إلا بعد إتمام الصيانة الميكانيكية.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <button onclick="requestAiMaintenanceAdvice()" class="mt-2.5 w-full py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs">
+              <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> تحديث التقرير وتحليل بيانات السيارة الآن
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==========================================
+           TAB 2: AI DASHBOARD SCANNER
+           ========================================== -->
+      <section id="tab-ai-scanner" class="tab-content hidden space-y-2.5">
+        <div class="bg-white dark:bg-[#101520] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-camera-viewfinder text-orange-500"></i> فحص طبلون وشاشة السائق بالذكاء الاصطناعي
+              </h2>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">التقط صورة لشاشة العدادات (طبلون السيارة)، ليقوم الذكاء الاصطناعي بقراءة الكيلومترات وفحص اللمبات التحذيرية تلقائياً.</p>
+              <p data-ai-note class="hidden text-[10px] font-bold text-amber-600 dark:text-amber-400 mt-1"><i class="fa-solid fa-circle-info"></i> القراءة الذكية غير مهيّأة في هذه النسخة، فالصورة مش هتتقري. عدّل العداد يدويًا من زر «تعديل العداد» فوق.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="file" id="dashboardCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleDashboardImageSelected(event)">
+              <input type="file" id="dashboardGalleryInput" accept="image/*" class="hidden" onchange="handleDashboardImageSelected(event)">
+              <button onclick="document.getElementById('dashboardCameraInput').click()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                <i class="fa-solid fa-camera text-[10px]"></i> الكاميرا
+              </button>
+              <button onclick="document.getElementById('dashboardGalleryInput').click()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition flex items-center gap-1.5 border border-slate-300 dark:border-slate-700 shadow-xs">
+                <i class="fa-solid fa-image text-[10px] text-orange-500"></i> رفع صورة
+              </button>
+            </div>
+          </div>
+
+          <!-- Preview & AI Results Area -->
+          <div id="aiDashboardPreviewArea" class="hidden mt-3 pt-2">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+              <div class="relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-black/40">
+                <img id="dashboardImgPreview" src="" alt="Dashboard Preview" class="w-full h-44 object-cover">
+                <button onclick="clearDashboardImageScan()" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-800/80 text-white text-xs flex items-center justify-center hover:bg-rose-500 transition">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+
+              <div class="md:col-span-2 space-y-2">
+                <div id="aiScanLoading" class="hidden py-6 text-center space-y-2">
+                  <i class="fa-solid fa-circle-notch fa-spin text-2xl text-orange-500"></i>
+                  <p class="text-xs font-bold text-slate-800 dark:text-slate-200">جارٍ تحليل صورة الطبلون عبر Gemini AI Vision...</p>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">يتم فحص أرقام العداد (ODO) والرموز التحذيرية النشطة.</p>
+                </div>
+
+                <div id="aiScanOutputBox" class="hidden space-y-2">
+                  <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <div>
+                      <span class="text-[10px] text-slate-500 dark:text-slate-400 block">قراءة العداد المستخرجة (ODO)</span>
+                      <div class="flex flex-wrap items-baseline gap-1.5 mt-0.5">
+                        <span id="aiDetectedMileage" class="text-lg font-mono font-extrabold text-orange-600 dark:text-orange-400">0</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">كم</span>
+                        <span id="aiScanTimestampBadge" class="text-[9px] bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 px-1.5 py-0.5 rounded font-mono"></span>
+                        <span id="aiAutoSavedBadge" class="hidden text-[9px] bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 px-1.5 py-0.5 rounded font-bold">
+                          <i class="fa-solid fa-check-double"></i> تم الحفظ تلقائياً
+                        </span>
+                      </div>
+                    </div>
+                    <button onclick="applyDetectedMileageToCar()" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1">
+                      <i class="fa-solid fa-rotate text-[10px]"></i> تأكيد القراءة
+                    </button>
+                  </div>
+
+                  <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <span class="text-[10px] text-slate-600 dark:text-slate-400 font-bold block mb-1">التقرير واللمبات التحذيرية المكتشفة:</span>
+                    <div id="aiDetectedWarnings" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed space-y-1">
+                      <!-- Rendered text -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 3: OFFICIAL MAINTENANCE SCHEDULE
+           ========================================== -->
+      <section id="tab-schedule" class="tab-content hidden space-y-2.5">
+        <div class="bg-white dark:bg-[#101520] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-sm font-bold text-slate-800 dark:text-white">جدول الصيانة الدوري الأصلي - ساويست S05</h2>
+                <span class="text-[9px] bg-slate-100 dark:bg-slate-800 text-orange-600 dark:text-orange-400 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">مطابق لكتيب الوكيل</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">الرمز <span class="text-rose-600 dark:text-rose-400 font-bold font-mono">[R]</span> تعني تغيير إجباري • الرمز <span class="text-sky-600 dark:text-sky-400 font-bold font-mono">[I]</span> تعني الكشف، التنظيف، والضبط.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">العداد الحالي: <strong class="text-slate-800 dark:text-white" id="scheduleCurrentKmVal">0</strong> كم</span>
+            </div>
+          </div>
+
+          <!-- Schedule Table Container with Horizontal Scroll -->
+          <div class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-right text-[11px] border-collapse">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-800">
+                  <th class="p-2 border-l border-slate-200 dark:border-slate-800 whitespace-nowrap min-w-[150px]">عناصر الصيانة</th>
+                  <th class="p-2 border-l border-slate-200 dark:border-slate-800 text-center min-w-[65px]">1,000 كم<br><span class="text-[9px] font-normal text-slate-500 dark:text-slate-400">8 شهور</span></th>
+                  <th class="p-2 border-l border-slate-200 dark:border-slate-800 text-center min-w-[65px]">10,000 كم<br><span class="text-[9px] font-normal text-slate-500 dark:text-slate-400">8 شهور</span></th>
+                  <th class="p-2 border-l border-slate-200 dark:border-slate-800 text-center min-w-[65px]">20,000 كم<br><span class="text-[9px] font-normal text-slate-500 dark:text-slate-400">16 شهر</span></th>
+                  <th class="p-2 border-l border-slate-200 dark:border-slate-800 text-center min-w-[65px]">30,000 كم<br><span class="text-[9px] font-normal text-slate-500 dark:text-slate-400">24 شهر</span></th>
+                  <th class="p-2 border-l border-slate-200 dark:border-slate-800 text-center min-w-[65px]">40,000 كم<br><span class="text-[9px] font-normal text-slate-500 dark:text-slate-400">32 شهر</span></th>
+                  <th class="p-2 border-l border-slate-200 dark:border-slate-800 text-center min-w-[65px]">50,000 كم<br><span class="text-[9px] font-normal text-slate-500 dark:text-slate-400">40 شهر</span></th>
+                  <th class="p-2 text-center min-w-[65px]">60,000 كم<br><span class="text-[9px] font-normal text-slate-500 dark:text-slate-400">48 شهر</span></th>
+                </tr>
+              </thead>
+              <tbody id="maintenanceTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/80 font-mono text-[11px]">
+                <!-- Table rows generated dynamically from official data -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Official Disclaimer Note from Image -->
+          <div class="mt-2.5 p-2 rounded-lg bg-orange-50 dark:bg-orange-500/10 border border-orange-200 dark:border-orange-500/20 text-[10px] text-orange-700 dark:text-orange-300 flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation text-orange-500 text-xs"></i>
+            <span><strong>ملحوظة هامة من جدول الوكيل:</strong> يتم تغيير مصفاة الفتيس الأوتوماتيك عند تغيير زيت الفتيس، وذلك بالنسبة للسيارات الـ 1600 فقط.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 4: AGENCY SERVICE HISTORY
+           ========================================== -->
+      <section id="tab-agency-history" class="tab-content hidden space-y-2.5">
+        <div class="bg-white dark:bg-[#101520] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-award text-emerald-500"></i> سجل صيانات التوكيل المعتمدة
+              </h2>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">توثيق مواعيد وتكلفة وفواتير الصيانة التي تم إجراؤها داخل مراكز الخدمة المعتمدة لحفظ الضمان وحساب الصيانة القادمة.</p>
+            </div>
+            <button onclick="openAgencyServiceModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+              <i class="fa-solid fa-plus text-[10px]"></i> توثيق صيانة توكيل جديدة
+            </button>
+          </div>
+
+          <div id="agencyHistoryContainer" class="space-y-2">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 5: FUEL LOGS & OCR CAMERA
+           ========================================== -->
+      <section id="tab-fuel" class="tab-content hidden space-y-2.5">
+        
+        <!-- AI Fuel Scanner Box -->
+        <div class="bg-orange-50/60 dark:bg-gradient-to-r dark:from-orange-500/10 dark:via-amber-500/5 dark:to-transparent border border-orange-200 dark:border-orange-500/30 rounded-xl p-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-500 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-camera-retro"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-900 dark:text-white">المسح الذكي لتفويلة الوقود (AI OCR)</span>
+                  <span id="aiFuelBadge" class="text-[9px] bg-orange-500 text-white font-bold px-1.5 py-0.2 rounded font-mono">GEMINI AI</span>
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">التقط صورة لشاشة السائق بعد التفويل أو لشاشة مضخة البنزين ليتم استخراج العداد واللترات والتكلفة وتعبئتها تلقائياً.</p>
+                <p data-ai-note class="hidden text-[10px] font-bold text-amber-600 dark:text-amber-400 mt-1"><i class="fa-solid fa-circle-info"></i> القراءة الذكية غير مهيّأة في هذه النسخة، والصور مش هتتقري. سجّل التفويلة يدويًا من الفورم تحت.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <input type="file" id="fuelCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleFuelImageSelected(event)">
+              <input type="file" id="fuelGalleryInput" accept="image/*" class="hidden" onchange="handleFuelImageSelected(event)">
+              <button onclick="document.getElementById('fuelCameraInput').click()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                <i class="fa-solid fa-camera text-[10px]"></i> الكاميرا
+              </button>
+              <button onclick="document.getElementById('fuelGalleryInput').click()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition flex items-center gap-1.5 border border-orange-300 dark:border-slate-700 shadow-xs">
+                <i class="fa-solid fa-image text-[10px] text-orange-500"></i> رفع صورة
+              </button>
+            </div>
+          </div>
+
+          <!-- Image Preview & AI Extraction Status -->
+          <div id="fuelScanPreviewArea" class="hidden mt-3 pt-3 border-t border-orange-200 dark:border-orange-500/20">
+            <div class="flex flex-col md:flex-row gap-3 items-start">
+              <div class="relative w-full md:w-36 h-28 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-black/40 shrink-0">
+                <img id="fuelScanImgPreview" src="" alt="Fuel Preview" class="w-full h-full object-cover">
+                <button onclick="clearFuelImageScan()" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-800/80 text-white text-[10px] flex items-center justify-center hover:bg-rose-500 transition">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+              <div class="flex-1 w-full space-y-2">
+                <div id="fuelScanLoader" class="hidden py-3 text-center">
+                  <div class="inline-flex items-center gap-2 text-xs font-bold text-orange-600 dark:text-orange-500">
+                    <i class="fa-solid fa-circle-notch fa-spin text-sm"></i>
+                    <span>جارٍ تحليل شاشة العداد ومضخة الوقود بالذكاء الاصطناعي...</span>
+                  </div>
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">يتم استخراج قراءة الكيلومترات، كمية اللترات، والمبلغ تلقائياً.</p>
+                </div>
+
+                <div id="fuelScanResultBox" class="hidden space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-500 flex items-center gap-1">
+                      <i class="fa-solid fa-circle-check"></i> تم استخراج بيانات التعبئة بنجاح
+                    </span>
+                    <span id="fuelScanConfidence" class="text-[9px] text-slate-500 dark:text-slate-400 font-mono">جاهز للتفريغ</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5 p-2 rounded-lg bg-white dark:bg-[#0c1018]/90 border border-slate-200 dark:border-slate-800 text-center shadow-xs">
+                    <div>
+                      <span class="text-[9px] text-slate-500 dark:text-slate-400 block">العداد المكتشف</span>
+                      <span id="scanExtractedKm" class="text-xs font-mono font-bold text-slate-900 dark:text-white">-- كم</span>
+                    </div>
+                    <div>
+                      <span class="text-[9px] text-slate-500 dark:text-slate-400 block">اللترات المكتشفة</span>
+                      <span id="scanExtractedLiters" class="text-xs font-mono font-bold text-orange-500">-- لتر</span>
+                    </div>
+                    <div>
+                      <span class="text-[9px] text-slate-500 dark:text-slate-400 block">المبلغ المقدر</span>
+                      <span id="scanExtractedCost" class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-500">-- ج.م</span>
+                    </div>
+                  </div>
+                  <button onclick="applyExtractedFuelData()" class="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs">
+                    <i class="fa-solid fa-file-import text-[10px]"></i> تفريغ البيانات في النموذج أدناه وتحديث العداد
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
+          <!-- Fuel Entry Form -->
+          <div class="bg-white dark:bg-[#101520] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+            <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+              <h3 class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-gas-pump text-orange-500 text-[11px]"></i> تسجيل تفويلة جديدة
+              </h3>
+              <span class="text-[9px] text-slate-500 dark:text-slate-400">Soueast S05</span>
+            </div>
+
+            <form id="fuelLogForm" onsubmit="handleFuelSubmit(event)" class="space-y-2">
+              <div>
+                <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">تاريخ التفويلة</label>
+                <input type="date" id="fuelDate" required class="compact-input">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">عداد الكيلومتر الحالي</label>
+                  <input type="number" id="fuelKm" min="0" placeholder="مثال: 5400" required class="compact-input font-mono">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">كمية اللترات</label>
+                  <input type="number" id="fuelLiters" step="0.01" min="1" placeholder="مثال: 42" required class="compact-input font-mono">
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">إجمالي المبلغ (ج.م)</label>
+                  <input type="number" id="fuelCost" step="0.5" min="0" placeholder="مثال: 550" class="compact-input font-mono">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">نوع الوقود</label>
+                  <select id="fuelOctane" class="compact-input text-[11px]">
+                    <option value="92" selected>بنزين 92 (الموصى به بدليل السيارة)</option>
+                    <option value="95">بنزين 95</option>
+                    <option value="98">بنزين 98</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">اسم محطة الوقود</label>
+                <select id="fuelStation" class="compact-input text-[11px]">
+                  <option value="شل أوت (ChillOut)">شل أوت (ChillOut)</option>
+                  <option value="وطنية (Wataniya)">وطنية (Wataniya)</option>
+                  <option value="توتال إنرجيز (TotalEnergies)">توتال إنرجيز (TotalEnergies)</option>
+                  <option value="إمارات مصر (Emarat Misr)">إمارات مصر (Emarat Misr)</option>
+                  <option value="موبيل (Mobil)">موبيل (Mobil)</option>
+                  <option value="التعاون للبترول (Co-op)">التعاون للبترول (Co-op)</option>
+                  <option value="مصر للبترول (Misr Petroleum)">مصر للبترول (Misr Petroleum)</option>
+                  <option value="طاقة (TAQA)">طاقة (TAQA)</option>
+                  <option value="أولا إنرجي (OLA Energy)">أولا إنرجي (OLA Energy)</option>
+                  <option value="إيني (Eni)">إيني (Eni)</option>
+                  <option value="كالتكس (Caltex)">كالتكس (Caltex)</option>
+                  <option value="أخرى">محطة أخرى</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 mt-2 shadow-xs">
+                <i class="fa-solid fa-plus text-[10px]"></i> حفظ سجل التعبئة
+              </button>
+            </form>
+          </div>
+
+          <!-- Fuel Stats & Logs -->
+          <div class="lg:col-span-2 space-y-2.5">
+            <!-- 4 Key Analytics Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="bg-white dark:bg-[#101520] p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-xs">
+                <span class="text-[9px] text-slate-500 dark:text-slate-400 block">مرات التفويل</span>
+                <span id="fuelTotalCount" class="text-sm font-mono font-extrabold text-orange-600 dark:text-orange-400">0</span>
+              </div>
+              <div class="bg-white dark:bg-[#101520] p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-xs">
+                <span class="text-[9px] text-slate-500 dark:text-slate-400 block">إجمالي اللترات</span>
+                <span id="fuelTotalLiters" class="text-sm font-mono font-bold text-slate-900 dark:text-white">0</span>
+              </div>
+              <div class="bg-white dark:bg-[#101520] p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-xs">
+                <span class="text-[9px] text-slate-500 dark:text-slate-400 block">إجمالي التكلفة</span>
+                <span id="fuelTotalCost" class="text-sm font-mono font-bold text-slate-900 dark:text-white">0 ج.م</span>
+              </div>
+              <div class="bg-white dark:bg-[#101520] p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-center shadow-xs">
+                <span class="text-[9px] text-slate-500 dark:text-slate-400 block">نسبة الاستهلاك</span>
+                <span id="fuelAvgEconomy" class="text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400">--</span>
+              </div>
+            </div>
+
+            <!-- Monthly Fuel Cost & Consumption Breakdown -->
+            <div class="bg-white dark:bg-[#101520] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <h4 class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+                  <i class="fa-solid fa-calendar-days text-orange-500 text-[11px]"></i> التحليل الشهري لتكلفة وكميات الوقود
+                </h4>
+                <span id="fuelAvgCostPerKm" class="text-[9px] font-mono text-slate-500 dark:text-slate-400">تكلفة الكيلومتر: --</span>
+              </div>
+              <div id="fuelMonthlyAnalytics" class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                <!-- Rendered monthly breakdown -->
+              </div>
+            </div>
+
+            <!-- Detailed Fuel History -->
+            <div class="bg-white dark:bg-[#101520] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <h4 class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+                  <i class="fa-solid fa-receipt text-sky-500 text-[11px]"></i> سجل وتفاصيل كل تعبئة
+                </h4>
+                <span class="text-[9px] text-slate-400">مرتب بالأحدث</span>
+              </div>
+              <div id="fuelHistoryList" class="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                <!-- Rendered fuel items -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 6: NOTES & REPAIRS
+           ========================================== -->
+      <section id="tab-notes" class="tab-content hidden space-y-2.5">
+        <div class="bg-white dark:bg-[#101520] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+            <h2 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-wrench text-sky-500"></i> الملاحظات والإصلاحات الخارجية
+            </h2>
+            <button onclick="openNoteModal()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition flex items-center gap-1 shadow-xs">
+              <i class="fa-solid fa-plus text-[10px]"></i> إضافة ملاحظة جديدة
+            </button>
+          </div>
+
+          <div id="notesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
+            <!-- Rendered notes -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 7: QUICK HEALTH CHECKLIST
+           ========================================== -->
+      <section id="tab-checklist" class="tab-content hidden space-y-2.5">
+        <div class="bg-white dark:bg-[#101520] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+                <i class="fa-solid fa-list-check text-indigo-500"></i> الفحص الدوري السريع للمركبة
+              </h2>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">افحص هذه النقاط أسبوعياً أو قبل السفر لضمان الأمان وسلامة المحرك.</p>
+            </div>
+            <button onclick="resetChecklist()" class="text-[10px] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white">إعادة تعيين الكل</button>
+          </div>
+
+          <div id="checklistItemsList" class="space-y-1.5 mt-2">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 8: BACKUP & GITHUB GUIDE
+           ========================================== -->
+      <section id="tab-backup" class="tab-content hidden space-y-2.5">
+        <div class="bg-white dark:bg-[#101520] p-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+          <div class="border-b border-slate-100 dark:border-slate-800 pb-2">
+            <h2 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+              <i class="fa-brands fa-github text-slate-700 dark:text-slate-300"></i> النسخ الاحتياطي وحفظ البيانات ورفعها على GitHub
+            </h2>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">يمكنك حفظ نسخة من بيانات سيارتك كملف JSON لرفعها في مستودعك، أو استعادتها في أي وقت على أي هاتف.</p>
+          </div>
+
+          <!-- Actions -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button onclick="exportDataBackup()" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-orange-500/50 text-right transition group">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800 dark:text-white group-hover:text-orange-500">تصدير وحفظ ملف البيانات</span>
+                <i class="fa-solid fa-download text-orange-500"></i>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">تنزيل ملف (soueast_s05_backup.json) يحتوي على كل الصيانات والتفويلات.</p>
+            </button>
+
+            <div class="relative p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/50 text-right transition group">
+              <input type="file" id="importFileInput" accept=".json" class="absolute inset-0 opacity-0 cursor-pointer" onchange="importDataBackup(event)">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800 dark:text-white group-hover:text-emerald-500">استعادة البيانات من ملف</span>
+                <i class="fa-solid fa-upload text-emerald-500"></i>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">اختر ملف النسخة الاحتياطية لاسترجاع كافة البيانات فوراً.</p>
+            </div>
+          </div>
+
+          <!-- Step-by-Step GitHub Pages Deployment Guide -->
+          <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 space-y-2">
+            <h4 class="font-bold text-orange-600 dark:text-orange-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-mobile-screen-button"></i> خطوات رفع التطبيق على GitHub وإضافته لشاشة هاتفك:
+            </h4>
+            <ol class="list-decimal list-inside space-y-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+              <li>قم بإنشاء مستودع جديد على GitHub باسم <code class="font-mono text-orange-600 dark:text-orange-300">soueast-care</code>.</li>
+              <li>ارفع كود هذا الملف وقم بتسميته <code class="font-mono text-orange-600 dark:text-orange-300">index.html</code> في الفرع الرئيسي (main).</li>
+              <li>من إعدادات المستودع (Settings) &larr; ادخل على (Pages) &larr; اختر تشغيل من الفرع <code class="font-mono text-orange-600 dark:text-orange-300">main</code>.</li>
+              <li>سيمنحك GitHub رابطاً متاحاً للعامة (مثال: <code class="font-mono text-emerald-600 dark:text-emerald-400">https://username.github.io/soueast-care</code>).</li>
+              <li>افتح الرابط من متصفح هاتفك (Safari أو Chrome) واضغط <strong class="text-slate-900 dark:text-white">"إضافة إلى الشاشة الرئيسية" (Add to Home Screen)</strong>.</li>
+            </ol>
+            <div class="p-2 rounded-lg bg-amber-50/80 dark:bg-amber-500/10 border border-amber-300/70 dark:border-amber-500/30 text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
+              <strong class="text-amber-700 dark:text-amber-400">الاختصار ده مش تطبيق أصلي:</strong> هو أيقونة بتفتح نفس الصفحة في المتصفح، ومحتاج إنترنت في كل مرة، ومفيش تشغيل بدون اتصال. وكل البيانات محفوظة في متصفح هذا الهاتف بس، فمسح بيانات الموقع أو تغيير الهاتف يمسحها، ولذلك صدّر نسخة JSON بشكل دوري.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==========================================
+       MODALS
+       ========================================== -->
+
+  <!-- 1. Odometer Edit Modal -->
+  <div id="odometerModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 hidden">
+    <div class="bg-white dark:bg-[#101520] border border-slate-200 dark:border-slate-800 rounded-xl max-w-sm w-full p-3.5 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-gauge text-orange-500"></i> تعديل قراءة عداد المسافات
+        </h3>
+        <button onclick="closeOdometerModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="py-3">
+        <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-1">العداد الحالي بالكيلومتر (KM)</label>
+        <input type="number" id="modalOdoInput" min="0" class="compact-input font-mono text-sm font-bold text-orange-500" placeholder="0">
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="closeOdometerModal()" class="px-3 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">إلغاء</button>
+        <button onclick="saveOdometerFromModal()" class="px-3 py-1 rounded bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">حفظ القراءة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Agency Service Log Modal -->
+  <div id="agencyServiceModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 hidden">
+    <div class="bg-white dark:bg-[#101520] border border-slate-200 dark:border-slate-800 rounded-xl max-w-md w-full p-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-award text-emerald-500"></i> توثيق صيانة معتمدة بالتوكيل
+        </h3>
+        <button onclick="closeAgencyServiceModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="agencyServiceForm" onsubmit="handleAgencyServiceSubmit(event)" class="space-y-2 py-2">
+        <div>
+          <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">نوع الصيانة الدورية</label>
+          <select id="agencyStageSelect" required class="compact-input font-mono text-xs">
+            <option value="1000">صيانة 1,000 كم (الأولى مجانية فحص وزيت)</option>
+            <option value="10000">صيانة 10,000 كم</option>
+            <option value="20000">صيانة 20,000 كم</option>
+            <option value="30000">صيانة 30,000 كم</option>
+            <option value="40000">صيانة 40,000 كم</option>
+            <option value="50000">صيانة 50,000 كم</option>
+            <option value="60000">صيانة 60,000 كم</option>
+            <option value="other">صيانة دورية أخرى / فحص إضافي</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">تاريخ الإجراء</label>
+            <input type="date" id="agencyDateInput" required class="compact-input">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">قراءة العداد وقت الصيانة</label>
+            <input type="number" id="agencyKmInput" required min="0" class="compact-input font-mono">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">إجمالي الفاتورة (ج.م)</label>
+            <input type="number" id="agencyCostInput" min="0" placeholder="0" class="compact-input font-mono">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">مركز الخدمة / الفرع</label>
+            <input type="text" id="agencyCenterInput" placeholder="مثال: توكيل القطامية" class="compact-input">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">ملاحظات وقطع تم استبدالها</label>
+          <textarea id="agencyNotesInput" rows="2" placeholder="مثال: تم تغيير زيت تخليقي 5W30 + فلتر زيت + فحص العفشة بالكامل..." class="compact-input"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="closeAgencyServiceModal()" class="px-3 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">إلغاء</button>
+          <button type="submit" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">حفظ التوثيق وإعادة ضبط المنبه</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. General Note Modal -->
+  <div id="noteModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 hidden">
+    <div class="bg-white dark:bg-[#101520] border border-slate-200 dark:border-slate-800 rounded-xl max-w-sm w-full p-3.5 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-pen text-sky-500"></i> إضافة ملاحظة أو صيانة خارج التوكيل
+        </h3>
+        <button onclick="closeNoteModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xs">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="noteForm" onsubmit="handleNoteSubmit(event)" class="space-y-2 py-2">
+        <div>
+          <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">عنوان الملاحظة</label>
+          <input type="text" id="noteTitle" required placeholder="مثال: ضبط زوايا وترصيص" class="compact-input">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">التاريخ</label>
+            <input type="date" id="noteDate" required class="compact-input">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">التكلفة (ج.م)</label>
+            <input type="number" id="noteCost" min="0" placeholder="0" class="compact-input font-mono">
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">التفاصيل</label>
+          <textarea id="noteDetails" rows="2" placeholder="اكتب الملاحظة بالتفصيل..." class="compact-input"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="closeNoteModal()" class="px-3 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">إلغاء</button>
+          <button type="submit" class="px-3 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- First-run setup modal -->
+  <div id="setupModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 hidden">
+    <div class="bg-white dark:bg-[#101520] border border-slate-200 dark:border-slate-800 rounded-xl max-w-sm w-full p-3.5 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+          <i class="fa-solid fa-sliders text-orange-500"></i> إعداد أول مرة
+        </h3>
+      </div>
+      <p class="text-[10px] text-slate-500 dark:text-slate-400 py-2 leading-relaxed">منبه الصيانة بيحسب المدة من تاريخ استلام العربية أو آخر صيانة، ومكان العربية من قراءة العداد. من غير الرقمين دول أي حساب للوقت يبقى تخمين.</p>
+      <div class="space-y-2">
+        <div>
+          <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">قراءة العداد الحالية (كم)</label>
+          <input type="number" id="setupKmInput" min="0" class="compact-input font-mono font-bold text-orange-500">
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">عداد آخر صيانة (كم)، لو فاكره</label>
+          <input type="number" id="setupLastKmInput" min="0" placeholder="اتركه فاضي لو مش متأكد" class="compact-input font-mono">
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-500 dark:text-slate-400 mb-0.5">تاريخ استلام العربية أو آخر صيانة</label>
+          <input type="date" id="setupDateInput" class="compact-input">
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 mt-2 border-t border-slate-100 dark:border-slate-800">
+        <button type="button" onclick="closeSetupModal()" class="px-3 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">لاحقًا</button>
+        <button type="button" onclick="saveSetup()" class="px-3 py-1 rounded bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-800 border border-orange-500/50 text-white text-xs font-bold shadow-2xl flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none">
+    <i class="fa-solid fa-bell text-orange-400 text-xs"></i>
+    <span id="toastMsg">تم الإجراء بنجاح</span>
+  </div>
+
+  <!-- ==========================================
+       JAVASCRIPT APPLICATION CORE
+       ========================================== -->
+  <script>
+    /* ========================================================
+       CORE CONSTANTS, DATA STRUCTURES & INITIAL STATE
+       ======================================================== */
+    const STORAGE_KEY = 'soueast_s05_care_state_v2';
+
+    // مفتاح Gemini غير مضبوط في هذه النسخة. لا تُعرض أي أرقام لم يقرأها التطبيق فعلاً.
+    const AI_CONFIGURED = false;
+    const AI_NOT_CONFIGURED_MSG = 'القراءة الذكية غير مهيّأة في هذه النسخة (مفتاح Gemini غير مضبوط). أدخل البيانات يدويًا.';
+
+    const SCHEDULE_MILESTONES = [
+      { km: 1000, months: 8 },
+      { km: 10000, months: 8 },
+      { km: 20000, months: 16 },
+      { km: 30000, months: 24 },
+      { km: 40000, months: 32 },
+      { km: 50000, months: 40 },
+      { km: 60000, months: 48 }
+    ];
+
+    const OFFICIAL_MAINTENANCE_ITEMS = [
+      { name: "زيت المحرك وفلتر الزيت", actions: ['R', 'R', 'R', 'R', 'R', 'R', 'R'] },
+      { name: "شمعة الإشعال (البوجيهات)", actions: ['I', 'I', 'I', 'R', 'I', 'I', 'R'] },
+      { name: "فلتر الهواء", actions: ['I', 'I', 'R', 'I', 'R', 'I', 'R'] },
+      { name: "فلتر التكييف", actions: ['I', 'I', 'R', 'I', 'R', 'I', 'R'] },
+      { name: "سائل الفرامل", actions: ['I', 'I', 'I', 'I', 'I', 'I', 'R'] },
+      { name: "زيت ناقل الحركة (الفتيس)", actions: ['I', 'I', 'I', 'I', 'I', 'R', 'I'] },
+      { name: "فلتر زيت ناقل الحركة", actions: ['I', 'I', 'I', 'I', 'I', 'R', 'I'] },
+      { name: "سير المجموعة", actions: ['I', 'I', 'I', 'I', 'I', 'I', 'R'] },
+      { name: "شفرات مساحات الزجاج الأمامي", actions: ['I', 'I', 'I', 'I', 'I', 'I', 'I'] },
+      { name: "شفرات مساحات الزجاج الخلفي", actions: ['I', 'I', 'I', 'I', 'I', 'I', 'I'] },
+      { name: "سائل التبريد", actions: ['I', 'I', 'I', 'I', 'R', 'I', 'I'] },
+      { name: "سائل المساحات", actions: ['I', 'I', 'I', 'I', 'I', 'I', 'I'] },
+      { name: "وصلات التوجيه", actions: ['I', 'I', 'I', 'I', 'I', 'I', 'I'] },
+      { name: "ممتص الصدمات (المساعدين)", actions: ['I', 'I', 'I', 'I', 'I', 'I', 'I'] },
+      { name: "لوحة الفرامل (التيل والطنابير)", actions: ['I', 'I', 'I', 'I', 'I', 'I', 'I'] }
+    ];
+
+    const QUICK_CHECKLIST_TEMPLATE = [
+      { id: 'chk_oil', title: 'فحص مستوى ولزوجة زيت المحرك (على البارد)', period: 'أسبوعياً' },
+      { id: 'chk_coolant', title: 'فحص مستوى سائل التبريد في القربة الاحتياطية', period: 'أسبوعياً' },
+      { id: 'chk_tires', title: 'ضبط ضغط الإطارات الأربعة والإطار الاحتياطي (33-35 PSI)', period: 'كل أسبوعين' },
+      { id: 'chk_wiper', title: 'تزويد سائل مساحات الزجاج الأمامي والخلفي', period: 'أسبوعياً' },
+      { id: 'chk_brake', title: 'التأكد من مستوى سائل الفرامل وعدم وجود تسريب', period: 'شهرياً' },
+      { id: 'chk_lights', title: 'اختبار جميع الإضاءات الأمامية والخلفية وإشارات الانتظار', period: 'قبل السفر' },
+      { id: 'chk_battery', title: 'فحص أقطاب البطارية والتأكد من نظافتها وثباتها', period: 'شهرياً' }
+    ];
+
+    let appState = {
+      currentKm: 0,
+      initialDate: localDateStr(),
+      baselineDate: null, // تاريخ استلام العربية أو آخر صيانة، بيتضبط من إعداد أول مرة
+      baselineKm: null,   // عداد آخر صيانة، لو معروف
+      setupDone: false,
+      lastOdoUpdateDate: null,
+      agencyServices: [],
+      fuelLogs: [],
+      notes: [],
+      checklist: {}
+    };
+
+    let dashboardScanBase64 = null;
+    let detectedMileageFromAI = null;
+    let fuelScanBase64 = null;
+    let extractedFuelData = null;
+
+    // التاريخ بالتوقيت المحلي للجهاز (toISOString كان بيرجع يوم فائت قبل الساعة 2 صباحًا)
+    function localDateStr(d) {
+      const dt = d instanceof Date ? d : new Date();
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const day = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getCurrentDateTimeFormatted() {
+      const now = new Date();
+      const dateStr = localDateStr(now);
+      const timeStr = now.toTimeString().slice(0, 5);
+      return { dateStr, timeStr, full: `${dateStr} | ${timeStr}` };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.error("Failed to load local state", e);
+      }
+    }
+
+    /* ========================================================
+       AI ADVICE & INSIGHTS (STRUCTURED & OBD2 AUDIT)
+       ======================================================== */
+    const STATIC_ADVICE = {
+      statusSummary: 'مطابقة بنود الصيانة الدورية المجدولة قبل حلول موعدها هي الأساس، والعداد والسجلات المسجلة في التطبيق هي اللي بتبني عليها التوصيات.',
+      mechanicalAdvice: 'الالتزام ببنزين 92 الموصى به في دليل المالك، وتغيير مصفاة الفتيس الأوتوماتيك مع زيت الفتيس لطرازات 1600.',
+      auditSteps: [
+        'قراءة وتوثيق أكواد الأعطال (DTCs) عبر منفذ OBD2 قبل تنفيذ أي مسح للذاكرة.',
+        'المراقبة والتدقيق الحي (Live Data): حرارة سائل التبريد، ضغط التيربو، استجابة حساسات الأكسجين، ونسب تصحيح الوقود (STFT/LTFT).',
+        'تجنب إعادة الضبط أو التكويد العشوائي لوحدة التحكم (ECU) إلا بعد التحقق الميكانيكي الكامل.'
+      ]
+    };
+
+    async function requestAiMaintenanceAdvice() {
+      const box = document.getElementById('dashAiInsightText');
+      box.innerHTML = `
+        <div class="py-6 text-center space-y-1.5 bg-slate-50 dark:bg-slate-900/60 rounded-lg border border-slate-200 dark:border-slate-800">
+          <i class="fa-solid fa-circle-notch fa-spin text-orange-500 text-base"></i>
+          <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200">جارٍ تحليل بيانات Soueast S05 وتوليد التقرير الفني...</p>
+          <p class="text-[9px] text-slate-400">يتم فحص العداد، السجلات، وبروتوكول المراقبة والتدقيق (OBD2)</p>
+        </div>
+      `;
+
+      const renderStructuredCards = (data) => {
+        const auditItemsHtml = (data.auditSteps || []).map(step => `<li>${step}</li>`).join('');
+        const noticeHtml = data.notice ? `
+          <div class="p-2 rounded-lg bg-amber-50/80 dark:bg-amber-500/10 border border-amber-300/80 dark:border-amber-500/30">
+            <div class="font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5 mb-0.5">
+              <i class="fa-solid fa-circle-info text-[10px]"></i> ${data.noticeTitle || 'تنبيه'}
+            </div>
+            <p class="text-[10.5px] text-slate-700 dark:text-slate-300">${data.notice}</p>
+          </div>` : '';
+        box.innerHTML = noticeHtml + `
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                <i class="fa-solid fa-gauge-high text-orange-500 text-[10px]"></i> تقييم الحالة الفنية والعداد
+              </span>
+              <span class="text-[9px] font-mono bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-400 px-1.5 rounded">${appState.currentKm.toLocaleString()} كم</span>
+            </div>
+            <p class="text-slate-600 dark:text-slate-300 text-[10.5px]">${data.statusSummary}</p>
+          </div>
+
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5 mb-0.5">
+              <i class="fa-solid fa-gears text-sky-500 text-[10px]"></i> توصيات المحرك والفتيس (بنزين 92)
+            </div>
+            <p class="text-slate-600 dark:text-slate-300 text-[10.5px]">${data.mechanicalAdvice}</p>
+          </div>
+
+          <div class="p-2 rounded-lg bg-orange-50/70 dark:bg-orange-500/10 border border-orange-200/80 dark:border-orange-500/30">
+            <div class="font-bold text-orange-700 dark:text-orange-400 flex items-center gap-1.5 mb-1">
+              <i class="fa-solid fa-laptop-medical text-[10px]"></i> بروتوكول أجهزة الفحص وبند المراقبة والتدقيق
+            </div>
+            <ul class="space-y-1 text-[10px] text-slate-700 dark:text-slate-300 list-disc list-inside leading-relaxed">
+              ${auditItemsHtml}
+            </ul>
+          </div>
+        `;
+      };
+
+      if (!AI_CONFIGURED) {
+        renderStructuredCards({
+          ...STATIC_ADVICE,
+          noticeTitle: 'التحليل الذكي غير مهيّأ',
+          notice: AI_NOT_CONFIGURED_MSG + ' المحتوى اللي تحت توصيات ثابتة من دليل المالك، مش تحليل ذكي لبيانات عربيتك.'
+        });
+        return;
+      }
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const prompt = `
+أنت كبير مهندسي التشخيص والصيانة لسيارات ساويست (Soueast S05).
+بيانات السيارة الحالية:
+- العداد الحالي: ${appState.currentKm} كم.
+- عدد صيانات التوكيل المسجلة: ${appState.agencyServices ? appState.agencyServices.length : 0}.
+- عدد سجلات التفويل: ${appState.fuelLogs ? appState.fuelLogs.length : 0}.
+
+أعد الإجابة بصيغة JSON فقط وبدون أي نص إضافي بالهيكل التالي:
+{
+  "statusSummary": "ملخص فني دقيق لحالة السيارة بناءً على العداد والصيانة القادمة في سطرين.",
+  "mechanicalAdvice": "توصية مركزة حول المحرك والالتزام ببنزين 92 وتغيير مصفاة الفتيس لسيارات 1600 في سطرين.",
+  "auditSteps": [
+    "نقطة 1 حول التعامل الاحترافي مع جهاز الفحص (OBD2 Scanner) وقراءة الأكواد قبل مسحها.",
+    "نقطة 2 مفصلة حول بند المراقبة والتدقيق الحي (Live Data Monitoring) للقيم الحساسة مثل ضغط التيربو، حرارة المحرك، ونسب الوقود (Fuel Trim).",
+    "نقطة 3 حول تدقيق عمل الحساسات وإجراء المعايرة (Adaptation/Reset) فقط عند الحاجة الفعلية."
+  ]
+}
+`;
+
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        const data = await res.json();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleanJson = text.replace(/```json/g, '').replace(/```/g, '').trim();
+        const parsed = JSON.parse(cleanJson);
+
+        renderStructuredCards(parsed);
+        showToast("تم تحديث التقرير والتحليل الذكي بنجاح");
+      } catch (e) {
+        renderStructuredCards({
+          ...STATIC_ADVICE,
+          noticeTitle: 'تعذر التحليل الذكي',
+          notice: 'التحليل الذكي مش متاح دلوقتي. المحتوى اللي تحت توصيات ثابتة من دليل المالك.'
+        });
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error("Failed to save local state", e);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadLocalState();
+        
+        // Set defaults for form dates
+        const todayStr = localDateStr();
+        if (document.getElementById('fuelDate')) document.getElementById('fuelDate').value = todayStr;
+        if (document.getElementById('agencyDateInput')) document.getElementById('agencyDateInput').value = todayStr;
+        if (document.getElementById('noteDate')) document.getElementById('noteDate').value = todayStr;
+
+        renderAll();
+        runSelfDiagnosticAudit();
+        applyAiConfigState();
+        if (!appState.setupDone) openSetupModal();
+      } catch (err) {
+        console.error("Initialization error:", err);
+      }
+    });
+
+    /* ========================================================
+       SELF-DIAGNOSTIC & ANTI-REGRESSION AUDIT ENGINE
+       ======================================================== */
+    function runSelfDiagnosticAudit() {
+      const requiredFunctions = [
+        'switchTab', 'toggleSidebar', 'toggleTheme',
+        'openOdometerModal', 'closeOdometerModal', 'saveOdometerFromModal',
+        'openAgencyServiceModal', 'closeAgencyServiceModal', 'handleAgencyServiceSubmit',
+        'handleFuelSubmit', 'handleDashboardImageSelected', 'handleFuelImageSelected',
+        'requestAiMaintenanceAdvice', 'openNoteModal', 'handleNoteSubmit',
+        'exportDataBackup', 'importDataBackup', 'confirmResetAllData',
+        'calculateDualReminder', 'renderOfficialScheduleTable',
+        'openSetupModal', 'closeSetupModal', 'saveSetup', 'localDateStr'
+      ];
+
+      let passed = 0;
+      const missing = [];
+
+      requiredFunctions.forEach(fnName => {
+        if (typeof window[fnName] === 'function') {
+          passed++;
+        } else {
+          missing.push(fnName);
+        }
+      });
+
+      const badge = document.getElementById('systemIntegrityBadge');
+      const countEl = document.getElementById('integrityFunctionCount');
+
+      if (missing.length === 0) {
+        if (countEl) countEl.textContent = `${passed}/${requiredFunctions.length} OK`;
+      } else {
+        console.warn("Self-Audit Warning - Missing functions:", missing);
+        if (badge) {
+          badge.className = "px-2 py-1 rounded bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 flex items-center justify-between text-[9px] font-mono text-rose-700 dark:text-rose-400";
+          badge.innerHTML = `<span><i class="fa-solid fa-triangle-exclamation"></i> تنبيه فحص</span><span>${passed}/${requiredFunctions.length}</span>`;
+        }
+      }
+    }
+
+    function renderAll() {
+      try { updateOdometerDisplays(); } catch (e) { console.error(e); }
+      try { renderDualMaintenanceAlert(); } catch (e) { console.error(e); }
+      try { renderDashboard(); } catch (e) { console.error(e); }
+      try { renderOfficialScheduleTable(); } catch (e) { console.error(e); }
+      try { renderAgencyServices(); } catch (e) { console.error(e); }
+      try { renderFuelLogs(); } catch (e) { console.error(e); }
+      try { renderNotes(); } catch (e) { console.error(e); }
+      try { renderChecklist(); } catch (e) { console.error(e); }
+    }
+
+    /* ========================================================
+       NAVIGATION & UI CONTROLS
+       ======================================================== */
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      const targetTab = document.getElementById(`tab-${tabId}`);
+      const targetNav = document.getElementById(`nav-${tabId}`);
+
+      if (targetTab) targetTab.classList.remove('hidden');
+      if (targetNav) targetNav.classList.add('active');
+
+      // Close mobile sidebar if open
+      const sidebar = document.getElementById('mainSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (sidebar && !sidebar.classList.contains('translate-x-full') && window.innerWidth < 1024) {
+        toggleSidebar();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('mainSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (sidebar.classList.contains('translate-x-full')) {
+        sidebar.classList.remove('translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      const iconM = document.getElementById('themeIconMobile');
+      const iconS = document.getElementById('themeIconSidebar');
+      
+      if (isDark) {
+        if (iconM) iconM.className = "fa-solid fa-moon text-xs";
+        if (iconS) iconS.className = "fa-solid fa-moon text-[10px]";
+      } else {
+        if (iconM) iconM.className = "fa-solid fa-sun text-xs text-amber-500";
+        if (iconS) iconS.className = "fa-solid fa-sun text-[10px] text-amber-500";
+      }
+    }
+
+    function renderDualMaintenanceAlert() {
+      const container = document.getElementById('dualReminderCard');
+      if (!container) return;
+
+      const calc = calculateDualReminder();
+
+      if (calc.isOverdue) {
+        container.className = "rounded-xl border border-rose-400 bg-rose-50 dark:bg-rose-500/10 dark:border-rose-500/40 p-3 transition-all";
+        container.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-500 flex items-center justify-center text-sm shrink-0 animate-pulse">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-xs font-black text-rose-700 dark:text-rose-400">تنبيه استحقاق الصيانة الدورية الفوري!</h3>
+                  <span class="text-[9px] bg-rose-600 text-white font-bold px-1.5 py-0.2 rounded font-mono">حرج</span>
+                </div>
+                <p class="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5">
+                  ${calc.overdueReason || 'تم تجاوز حد الصيانة'}. يرجى التوجه للتوكيل فوراً.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openAgencyServiceModal()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                <i class="fa-solid fa-check text-[10px]"></i> تسجيل إتمام الصيانة
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (calc.isWarning) {
+        container.className = "rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-500/10 dark:border-amber-500/40 p-3 transition-all";
+        container.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-500 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-bell"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-black text-amber-700 dark:text-amber-400">اقتراب موعد الصيانة القادمة (${calc.targetKm.toLocaleString()} كم)</h3>
+                <p class="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5">
+                  متبقي <strong class="font-mono text-slate-900 dark:text-white">${calc.kmRemaining.toLocaleString()} كم</strong> أو <strong class="font-mono text-slate-900 dark:text-white">${calc.daysRemaining} يوم</strong> (أقصى موعد: ${calc.maxDueDate}).
+                </p>
+              </div>
+            </div>
+            <button onclick="openAgencyServiceModal()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition shadow-xs">
+              حجز / تسجيل الصيانة
+            </button>
+          </div>
+        `;
+      } else {
+        container.className = "rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#101520] p-3 transition-all shadow-xs";
+        container.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-xs font-bold text-slate-800 dark:text-white">منبه الصيانة الذكي (${calc.intervalKm.toLocaleString()} كم أو 8 شهور، الأقرب أولاً)</h3>
+                  <span class="text-[9px] bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 px-1.5 py-0.2 rounded font-mono">السيارة بحالة ممتازة</span>
+                </div>
+                <div class="flex items-center gap-3 text-[10px] text-slate-500 dark:text-slate-400 mt-1">
+                  <span>المسافة المتبقية: <strong class="font-mono text-slate-800 dark:text-slate-200">${calc.kmRemaining.toLocaleString()} كم</strong></span>
+                  <span>•</span>
+                  <span>المهلة الزمنية: <strong class="font-mono text-slate-800 dark:text-slate-200">${calc.daysRemaining} يوم</strong></span>
+                  <span>•</span>
+                  <span>تاريخ الحد الأقصى: <strong class="font-mono text-slate-800 dark:text-slate-200">${calc.maxDueDate}</strong></span>
+                </div>
+              </div>
+            </div>
+            <button onclick="switchTab('schedule')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition flex items-center gap-1">
+              جدول الصيانة &larr;
+            </button>
+          </div>
+        `;
+      }
+
+      if (calc.baselineUnknown) {
+        container.innerHTML += `<p class="text-[9px] text-amber-600 dark:text-amber-400 mt-1.5 px-1 leading-relaxed"><i class="fa-solid fa-circle-info"></i> التنبيه محسوب من العداد الحالي لأن مفيش صيانة مسجلة ولا تاريخ استلام. سجّل صيانة أو عدّل الإعداد عشان الحساب يبقى دقيق.</p>`;
+      }
+    }
+
+    function renderDashboard() {
+      const calc = calculateDualReminder();
+      document.getElementById('dashNextServiceKm').textContent = calc.targetKm.toLocaleString();
+      document.getElementById('dashUpcomingStageLabel').textContent = `${calc.targetKm.toLocaleString()} كم`;
+
+      // Fuel economy stat
+      if (appState.fuelLogs.length >= 2) {
+        const sorted = [...appState.fuelLogs].sort((a,b) => a.mileage - b.mileage);
+        const totalDist = sorted[sorted.length - 1].mileage - sorted[0].mileage;
+        const totalLiters = sorted.slice(1).reduce((acc, cur) => acc + cur.liters, 0);
+        if (totalDist > 0 && totalLiters > 0) {
+          const rate = (totalDist / totalLiters).toFixed(1);
+          document.getElementById('dashFuelRate').textContent = rate;
+        } else {
+          document.getElementById('dashFuelRate').textContent = "--";
+        }
+      } else {
+        document.getElementById('dashFuelRate').textContent = "--";
+      }
+
+      // Last agency service stat
+      const agencyBadge = document.getElementById('agencyBadgeCount');
+      if (agencyBadge) agencyBadge.textContent = appState.agencyServices ? appState.agencyServices.length : 0;
+      
+      const lastAgencyEl = document.getElementById('dashLastAgencyDisplay');
+      if (appState.agencyServices && appState.agencyServices.length > 0) {
+        const sorted = [...appState.agencyServices].sort((a,b) => new Date(b.date) - new Date(a.date));
+        const latest = sorted[0];
+        lastAgencyEl.innerHTML = `
+          <span class="text-emerald-400 font-mono font-bold">${latest.stageKm || latest.mileage} كم</span>
+          <span class="text-[9px] text-slate-400 block">${latest.date}</span>
+        `;
+      } else {
+        lastAgencyEl.textContent = "لا توجد صيانات مسجلة";
+      }
+
+      // Render upcoming checklist items for target milestone
+      const listEl = document.getElementById('dashUpcomingItemsList');
+      if (listEl) {
+        let colIdx = (typeof calc.colIdx === 'number' && calc.colIdx >= 0) ? calc.colIdx : 0;
+
+        let html = '';
+        OFFICIAL_MAINTENANCE_ITEMS.forEach(item => {
+          const act = item.actions[colIdx] || 'I';
+          const isReplace = act === 'R';
+          html += `
+            <div class="flex items-center justify-between p-1.5 rounded bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80">
+              <span class="text-[11px] text-slate-800 dark:text-slate-200 font-medium">${item.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold ${isReplace ? 'bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30' : 'bg-sky-100 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400 border border-sky-200 dark:border-sky-500/30'}">
+                ${isReplace ? 'تغيير إجباري [R]' : 'فحص وتنظيف [I]'}
+              </span>
+            </div>
+          `;
+        });
+        listEl.innerHTML = html;
+      }
+    }
+
+    function renderOfficialScheduleTable() {
+      const tbody = document.getElementById('maintenanceTableBody');
+      if (!tbody) return;
+
+      let html = '';
+      OFFICIAL_MAINTENANCE_ITEMS.forEach((item, index) => {
+        html += `<tr class="hover:bg-slate-50 dark:hover:bg-slate-900/50 transition">
+          <td class="p-2 border-l border-slate-200 dark:border-slate-800 font-sans text-slate-800 dark:text-slate-200 font-semibold">${item.name}</td>`;
+
+        item.actions.forEach(action => {
+          if (action === 'R') {
+            html += `<td class="p-2 border-l border-slate-200 dark:border-slate-800 text-center"><span class="inline-block px-2 py-0.5 rounded bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400 font-bold border border-rose-200 dark:border-rose-500/30">R</span></td>`;
+          } else {
+            html += `<td class="p-2 border-l border-slate-200 dark:border-slate-800 text-center"><span class="inline-block px-2 py-0.5 rounded bg-sky-100 text-sky-600 dark:bg-sky-500/20 dark:text-sky-400 font-bold border border-sky-200 dark:border-sky-500/30">I</span></td>`;
+          }
+        });
+
+        html += `</tr>`;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function renderAgencyServices() {
+      const container = document.getElementById('agencyHistoryContainer');
+      if (!container) return;
+
+      if (!appState.agencyServices || appState.agencyServices.length === 0) {
+        container.innerHTML = `
+          <div class="py-8 text-center text-slate-400 text-xs">
+            <i class="fa-solid fa-file-circle-question text-3xl mb-2 text-slate-300 dark:text-slate-600 block"></i>
+            لم يتم تسجيل أي صيانات في التوكيل حتى الآن.
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      appState.agencyServices.forEach(srv => {
+        html += `
+          <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-900 dark:text-white">${srv.stageLabel}</span>
+                <span class="text-[9px] bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 px-1.5 py-0.2 rounded font-mono">معتمد</span>
+              </div>
+              <div class="flex items-center gap-3 text-[10px] text-slate-500 dark:text-slate-400 mt-1">
+                <span>التاريخ: <strong class="font-mono text-slate-800 dark:text-slate-200">${srv.date}</strong></span>
+                <span>•</span>
+                <span>العداد: <strong class="font-mono text-slate-800 dark:text-slate-200">${srv.mileage.toLocaleString()} كم</strong></span>
+                <span>•</span>
+                <span>المركز: <strong class="text-slate-800 dark:text-slate-200">${srv.center}</strong></span>
+                ${srv.cost ? `<span>• التكلفة: <strong class="text-emerald-600 dark:text-emerald-400 font-mono">${srv.cost} ج.م</strong></span>` : ''}
+              </div>
+              ${srv.notes ? `<p class="text-[10px] text-slate-600 dark:text-slate-400 mt-1 bg-white dark:bg-[#101520] p-1.5 rounded border border-slate-100 dark:border-slate-800">${srv.notes}</p>` : ''}
+            </div>
+            <button onclick="deleteAgencyService('${srv.id}')" class="text-rose-500 hover:text-rose-600 text-xs self-end sm:self-center p-1">
+              <i class="fa-solid fa-trash text-[10px]"></i>
+            </button>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderFuelLogs() {
+      const container = document.getElementById('fuelHistoryList');
+      const monthlyContainer = document.getElementById('fuelMonthlyAnalytics');
+      if (!container) return;
+
+      const totalCountEl = document.getElementById('fuelTotalCount');
+      const totalLitersEl = document.getElementById('fuelTotalLiters');
+      const totalCostEl = document.getElementById('fuelTotalCost');
+      const avgEconomyEl = document.getElementById('fuelAvgEconomy');
+      const avgCostPerKmEl = document.getElementById('fuelAvgCostPerKm');
+
+      if (!appState.fuelLogs || appState.fuelLogs.length === 0) {
+        container.innerHTML = '<div class="text-center py-6 text-slate-500 text-xs">لا يوجد سجلات تعبئة مسجلة حتى الآن.</div>';
+        if (monthlyContainer) monthlyContainer.innerHTML = '<div class="text-center py-4 text-slate-400 text-[11px]">ستظهر الإحصائيات الشهرية تلقائياً عند إضافة أول تفويلة.</div>';
+        if (totalCountEl) totalCountEl.textContent = '0';
+        if (totalLitersEl) totalLitersEl.textContent = '0';
+        if (totalCostEl) totalCostEl.textContent = '0 ج.م';
+        if (avgEconomyEl) avgEconomyEl.textContent = '--';
+        if (avgCostPerKmEl) avgCostPerKmEl.textContent = 'تكلفة الكيلومتر: --';
+        return;
+      }
+
+      let totalLiters = 0;
+      let totalCost = 0;
+      const monthlyMap = {};
+
+      appState.fuelLogs.forEach(f => {
+        const liters = Number(f.liters || 0);
+        const cost = Number(f.cost || 0);
+        totalLiters += liters;
+        totalCost += cost;
+
+        // تجميع شهري (YYYY-MM)
+        const monthKey = (f.date && f.date.length >= 7) ? f.date.substring(0, 7) : 'غير محدد';
+        if (!monthlyMap[monthKey]) {
+          monthlyMap[monthKey] = { count: 0, liters: 0, cost: 0 };
+        }
+        monthlyMap[monthKey].count += 1;
+        monthlyMap[monthKey].liters += liters;
+        monthlyMap[monthKey].cost += cost;
+      });
+
+      if (totalCountEl) totalCountEl.textContent = appState.fuelLogs.length;
+      if (totalLitersEl) totalLitersEl.textContent = totalLiters.toFixed(1) + ' لتر';
+      if (totalCostEl) totalCostEl.textContent = totalCost.toLocaleString() + ' ج.م';
+
+      // حساب نسبة الاستهلاك وتكلفة الكيلومتر الواحد
+      const sortedByKm = [...appState.fuelLogs].sort((a, b) => a.mileage - b.mileage);
+      let overallRateText = '--';
+      if (sortedByKm.length >= 2) {
+        const dist = sortedByKm[sortedByKm.length - 1].mileage - sortedByKm[0].mileage;
+        const usedLiters = sortedByKm.slice(1).reduce((acc, cur) => acc + Number(cur.liters || 0), 0);
+        const usedCost = sortedByKm.slice(1).reduce((acc, cur) => acc + Number(cur.cost || 0), 0);
+        if (dist > 0 && usedLiters > 0) {
+          const kmPerLiter = (dist / usedLiters).toFixed(1);
+          const lPer100Km = ((usedLiters / dist) * 100).toFixed(1);
+          overallRateText = `${kmPerLiter} كم/لتر`;
+          if (avgEconomyEl) avgEconomyEl.innerHTML = `${kmPerLiter} <span class="text-[9px] font-normal">كم/لتر</span> <span class="block text-[9px] text-slate-400 font-normal">(${lPer100Km} لتر/100كم)</span>`;
+          if (avgCostPerKmEl && usedCost > 0) {
+            avgCostPerKmEl.textContent = `تكلفة الكيلومتر: ${(usedCost / dist).toFixed(2)} ج.م/كم`;
+          }
+        } else {
+          if (avgEconomyEl) avgEconomyEl.textContent = overallRateText;
+        }
+      } else {
+        if (avgEconomyEl) avgEconomyEl.textContent = overallRateText;
+      }
+
+      // عرض التحليل الشهري
+      if (monthlyContainer) {
+        const monthsSorted = Object.keys(monthlyMap).sort((a, b) => b.localeCompare(a));
+        const maxMonthlyCost = Math.max(...monthsSorted.map(m => monthlyMap[m].cost), 1);
+
+        let mHtml = '';
+        monthsSorted.forEach(mKey => {
+          const mData = monthlyMap[mKey];
+          const barPct = Math.min(100, Math.round((mData.cost / maxMonthlyCost) * 100));
+          mHtml += `
+            <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-slate-800 dark:text-slate-200">${mKey}</span>
+                  <span class="text-[9px] bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400 px-1.5 py-0.2 rounded font-bold">${mData.count} تفويلة</span>
+                </div>
+                <div class="flex items-center gap-2.5 font-mono text-[10px]">
+                  <span class="text-slate-600 dark:text-slate-300">${mData.liters.toFixed(1)} لتر</span>
+                  <span class="font-bold text-emerald-600 dark:text-emerald-400">${mData.cost.toLocaleString()} ج.م</span>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-l from-orange-500 to-amber-500 rounded-full" style="width: ${barPct}%"></div>
+              </div>
+            </div>
+          `;
+        });
+        monthlyContainer.innerHTML = mHtml;
+      }
+
+      // ربط كل تفويلة بالتي تسبقها لحساب المسافة المقطوعة والاستهلاك الفردي لكل تعبئة
+      const prevMap = {};
+      for (let i = 1; i < sortedByKm.length; i++) {
+        const prev = sortedByKm[i - 1];
+        const curr = sortedByKm[i];
+        const tripKm = curr.mileage - prev.mileage;
+        if (tripKm > 0 && curr.liters > 0) {
+          prevMap[curr.id] = {
+            tripKm,
+            efficiency: (tripKm / curr.liters).toFixed(1)
+          };
+        }
+      }
+
+      // عرض السجل التفصيلي مرتباً بالأحدث
+      const displayLogs = [...appState.fuelLogs].sort((a, b) => new Date(b.date) - new Date(a.date) || b.mileage - a.mileage);
+      let html = '';
+      displayLogs.forEach(item => {
+        const tripInfo = prevMap[item.id];
+        const literPrice = (item.cost && item.liters) ? (item.cost / item.liters).toFixed(2) : null;
+
+        html += `
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between shadow-xs">
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-mono font-bold text-slate-900 dark:text-white">${item.mileage.toLocaleString()} كم</span>
+                <span class="text-[9px] bg-orange-100 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400 px-1 rounded font-mono font-bold">بنزين ${item.octane}</span>
+                ${tripInfo ? `<span class="text-[9px] bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 px-1.5 rounded font-mono font-bold">+${tripInfo.tripKm} كم (${tripInfo.efficiency} كم/لتر)</span>` : ''}
+                <span class="text-[10px] text-slate-500 dark:text-slate-400">${item.station}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5 text-[10px] text-slate-500 dark:text-slate-400">
+                <span>التاريخ: <strong class="font-mono text-slate-700 dark:text-slate-300">${item.date}</strong></span>
+                <span>• الكمية: <strong class="text-slate-800 dark:text-slate-200 font-mono">${item.liters} لتر</strong></span>
+                ${item.cost ? `<span>• القيمة: <strong class="text-emerald-600 dark:text-emerald-400 font-mono">${item.cost} ج.م</strong></span>` : ''}
+                ${literPrice ? `<span class="text-[9px] text-slate-400 font-mono">(${literPrice} ج.م/لتر)</span>` : ''}
+              </div>
+            </div>
+            <button onclick="deleteFuelLog('${item.id}')" class="text-rose-500 hover:text-rose-600 text-xs p-1.5 shrink-0" title="حذف السجل">
+              <i class="fa-solid fa-trash text-[10px]"></i>
+            </button>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderNotes() {
+      const container = document.getElementById('notesContainer');
+      if (!container) return;
+
+      if (!appState.notes || appState.notes.length === 0) {
+        container.innerHTML = '<div class="col-span-2 text-center py-6 text-slate-400 text-xs">لا توجد ملاحظات أو إصلاحات مسجلة.</div>';
+        return;
+      }
+
+      let html = '';
+      appState.notes.forEach(n => {
+        html += `
+          <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between shadow-xs">
+            <div>
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-slate-900 dark:text-white">${n.title}</h4>
+                <button onclick="deleteNote('${n.id}')" class="text-rose-500 hover:text-rose-600 text-xs">
+                  <i class="fa-solid fa-trash text-[10px]"></i>
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${n.details}</p>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 mt-2 pt-1.5 border-t border-slate-200 dark:border-slate-800/80">
+              <span>${n.date}</span>
+              ${n.cost ? `<span class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">${n.cost} ج.م</span>` : ''}
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistItemsList');
+      if (!container) return;
+
+      let html = '';
+      QUICK_CHECKLIST_TEMPLATE.forEach(item => {
+        const isChecked = !!appState.checklist[item.id];
+        html += `
+          <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+            <label class="flex items-center gap-2 cursor-pointer flex-1">
+              <input type="checkbox" onchange="toggleChecklistItem('${item.id}', this.checked)" ${isChecked ? 'checked' : ''} class="w-4 h-4 rounded text-orange-500 focus:ring-0 cursor-pointer">
+              <span class="text-xs text-slate-800 dark:text-slate-200 ${isChecked ? 'line-through text-slate-400 dark:text-slate-500' : ''}">${item.title}</span>
+            </label>
+            <span class="text-[9px] text-slate-500 dark:text-slate-400 font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800">${item.period}</span>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function deleteFuelLog(id) {
+      appState.fuelLogs = appState.fuelLogs.filter(f => f.id !== id);
+      saveLocalState();
+      renderDashboard();
+      renderFuelLogs();
+      showToast("تم حذف سجل التعبئة");
+    }
+
+    /* ========================================================
+       NOTES & REPAIRS
+       ======================================================== */
+    function openNoteModal() {
+      document.getElementById('noteDate').value = localDateStr();
+      document.getElementById('noteModal').classList.remove('hidden');
+    }
+
+    function closeNoteModal() {
+      document.getElementById('noteModal').classList.add('hidden');
+    }
+
+    function handleNoteSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('noteTitle').value;
+      const date = document.getElementById('noteDate').value;
+      const cost = parseFloat(document.getElementById('noteCost').value) || 0;
+      const details = document.getElementById('noteDetails').value;
+
+      const note = {
+        id: 'nt_' + Date.now(),
+        title,
+        date,
+        cost,
+        details
+      };
+
+      if (!appState.notes) appState.notes = [];
+      appState.notes.unshift(note);
+
+      saveLocalState();
+      renderNotes();
+      closeNoteModal();
+      document.getElementById('noteForm').reset();
+      showToast("تم حفظ الملاحظة بنجاح");
+    }
+
+    function deleteNote(id) {
+      appState.notes = appState.notes.filter(n => n.id !== id);
+      saveLocalState();
+      renderNotes();
+      showToast("تم حذف الملاحظة");
+    }
+
+    function toggleChecklistItem(id, val) {
+      if (!appState.checklist) appState.checklist = {};
+      appState.checklist[id] = val;
+      saveLocalState();
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      appState.checklist = {};
+      saveLocalState();
+      renderChecklist();
+      showToast("تمت إعادة تعيين قائمة الفحص");
+    }
+
+    /* ========================================================
+       ODOMETER CONTROLS
+       ======================================================== */
+    function updateOdometerDisplays() {
+      const km = appState.currentKm || 0;
+      const formatted = km.toLocaleString();
+
+      const elSide = document.getElementById('sidebarKmDisplay');
+      const elMob = document.getElementById('mobileTopKmDisplay');
+      const elDash = document.getElementById('dashOdometerVal');
+      const elSched = document.getElementById('scheduleCurrentKmVal');
+
+      if (elSide) elSide.textContent = formatted;
+      if (elMob) elMob.textContent = formatted;
+      if (elDash) elDash.textContent = formatted;
+      if (elSched) elSched.textContent = formatted;
+    }
+
+    function openOdometerModal() {
+      const input = document.getElementById('modalOdoInput');
+      if (input) input.value = appState.currentKm || 0;
+      const modal = document.getElementById('odometerModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeOdometerModal() {
+      const modal = document.getElementById('odometerModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function saveOdometerFromModal() {
+      const input = document.getElementById('modalOdoInput');
+      const val = parseInt(input.value, 10);
+      if (isNaN(val) || val < 0) return;
+      if (val < (appState.currentKm || 0)) {
+        showToast(`القراءة أقل من آخر قراءة مسجلة (${(appState.currentKm || 0).toLocaleString()} كم). العداد ما يرجعش لورا.`);
+        return;
+      }
+      appState.currentKm = val;
+      saveLocalState();
+      renderAll();
+      closeOdometerModal();
+      showToast("تم تحديث قراءة العداد بنجاح");
+    }
+
+    /* ========================================================
+       CALCULATE DUAL REMINDER (المسافة أو المدة، الأقرب أولاً)
+       ======================================================== */
+    function calculateDualReminder() {
+      const current = appState.currentKm || 0;
+
+      // نقطة البداية: آخر صيانة توكيل مسجلة، وإلا إعداد أول مرة، وإلا العداد الحالي
+      let baselineKm = null;
+      let baselineDate = appState.baselineDate ? new Date(appState.baselineDate) : (appState.initialDate ? new Date(appState.initialDate) : new Date());
+      if (appState.agencyServices && appState.agencyServices.length > 0) {
+        const sorted = [...appState.agencyServices].sort((a, b) => new Date(b.date) - new Date(a.date));
+        const latest = sorted[0];
+        if (latest && latest.date) {
+          baselineDate = new Date(latest.date);
+          baselineKm = parseInt(latest.mileage, 10) || parseInt(latest.stageKm, 10) || 0;
+        }
+      } else if (typeof appState.baselineKm === 'number' && !isNaN(appState.baselineKm)) {
+        baselineKm = appState.baselineKm;
+      }
+      const baselineUnknown = baselineKm === null;
+      const searchFrom = baselineUnknown ? current : baselineKm;
+
+      // المرحلة الجاية: أول مرحلة أكبر من نقطة البداية، وبعد الستين ألف بخطوة 10,000
+      let targetKm = null;
+      let colIdx = -1;
+      for (let i = 0; i < SCHEDULE_MILESTONES.length; i++) {
+        if (searchFrom < SCHEDULE_MILESTONES[i].km) {
+          targetKm = SCHEDULE_MILESTONES[i].km;
+          colIdx = i;
+          break;
+        }
+      }
+      if (targetKm === null) {
+        targetKm = Math.ceil((searchFrom + 1) / 10000) * 10000;
+        colIdx = SCHEDULE_MILESTONES.length - 1;
+      }
+
+      const intervalKm = Math.max(0, targetKm - searchFrom);
+
+      const maxDueDateObj = new Date(baselineDate);
+      maxDueDateObj.setMonth(maxDueDateObj.getMonth() + 8);
+      const maxDueDateStr = localDateStr(maxDueDateObj);
+
+      const today = new Date();
+      const rawDaysRemaining = Math.ceil((maxDueDateObj.getTime() - today.getTime()) / 86400000);
+      const kmRemaining = targetKm - current; // سالب معناها إنه عدّى الموعد
+
+      const kmOverdue = current >= targetKm;
+      const dateOverdue = rawDaysRemaining <= 0;
+      const isOverdue = kmOverdue || dateOverdue;
+      const isWarning = !isOverdue && (kmRemaining <= 500 || rawDaysRemaining <= 20);
+
+      let overdueReason = '';
+      if (kmOverdue) {
+        const over = Math.abs(kmRemaining);
+        overdueReason = over > intervalKm
+          ? `آخر صيانة مسجلة عند ${searchFrom.toLocaleString()} كم، والصيانة المستحقة كانت عند ${targetKm.toLocaleString()} كم. سجّل آخر صيانة عملتها`
+          : `عدّيت مسافة الصيانة بـ ${over.toLocaleString()} كم`;
+      }
+      if (dateOverdue) overdueReason = overdueReason ? `${overdueReason}، وكمان فاتت مهلة الـ 8 شهور` : 'فاتت مهلة الـ 8 شهور من آخر صيانة';
+
+      return {
+        targetKm,
+        intervalKm,
+        colIdx,
+        baselineKm,
+        baselineUnknown,
+        baselineDate: localDateStr(baselineDate),
+        kmRemaining,
+        daysRemaining: Math.max(0, rawDaysRemaining),
+        maxDueDate: maxDueDateStr,
+        isOverdue,
+        kmOverdue,
+        dateOverdue,
+        overdueReason,
+        isWarning
+      };
+    }
+
+    /* ========================================================
+       AGENCY SERVICE MODAL & ACTIONS
+       ======================================================== */
+    function openAgencyServiceModal() {
+      const modal = document.getElementById('agencyServiceModal');
+      const kmInput = document.getElementById('agencyKmInput');
+      const dateInput = document.getElementById('agencyDateInput');
+
+      if (kmInput) kmInput.value = appState.currentKm || 0;
+      if (dateInput) dateInput.value = localDateStr();
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeAgencyServiceModal() {
+      const modal = document.getElementById('agencyServiceModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleAgencyServiceSubmit(e) {
+      e.preventDefault();
+      const stageSelect = document.getElementById('agencyStageSelect');
+      const stageVal = stageSelect.value;
+      const stageLabel = stageSelect.options[stageSelect.selectedIndex].text;
+      const date = document.getElementById('agencyDateInput').value;
+      const mileage = parseInt(document.getElementById('agencyKmInput').value, 10) || 0;
+      const cost = parseFloat(document.getElementById('agencyCostInput').value) || 0;
+      const center = document.getElementById('agencyCenterInput').value || "التوكيل المعتمد";
+      const notes = document.getElementById('agencyNotesInput').value || "";
+
+      const newRecord = {
+        id: 'srv_' + Date.now(),
+        stageVal,
+        stageLabel,
+        stageKm: stageVal !== 'other' ? parseInt(stageVal, 10) : mileage,
+        date,
+        mileage,
+        cost,
+        center,
+        notes
+      };
+
+      if (!appState.agencyServices) appState.agencyServices = [];
+      appState.agencyServices.unshift(newRecord);
+
+      if (mileage > appState.currentKm) {
+        appState.currentKm = mileage;
+      }
+
+      saveLocalState();
+      renderAll();
+      closeAgencyServiceModal();
+      document.getElementById('agencyServiceForm').reset();
+      showToast("تم توثيق صيانة التوكيل وإعادة ضبط منبه الـ 8 شهور");
+    }
+
+    function deleteAgencyService(id) {
+      appState.agencyServices = appState.agencyServices.filter(s => s.id !== id);
+      saveLocalState();
+      renderAll();
+      showToast("تم حذف سجل الصيانة");
+    }
+
+    /* ========================================================
+       FUEL LOG FORM SUBMIT
+       ======================================================== */
+    function handleFuelSubmit(e) {
+      e.preventDefault();
+      const date = document.getElementById('fuelDate').value;
+      const mileage = parseInt(document.getElementById('fuelKm').value, 10) || 0;
+      const liters = parseFloat(document.getElementById('fuelLiters').value) || 0;
+      const cost = parseFloat(document.getElementById('fuelCost').value) || 0;
+      const octane = document.getElementById('fuelOctane').value || "92";
+      const station = document.getElementById('fuelStation').value || "محطة وقود";
+
+      const fuelEntry = {
+        id: 'fl_' + Date.now(),
+        date,
+        mileage,
+        liters,
+        cost,
+        octane,
+        station
+      };
+
+      if (!appState.fuelLogs) appState.fuelLogs = [];
+      appState.fuelLogs.unshift(fuelEntry);
+
+      if (mileage > appState.currentKm) {
+        appState.currentKm = mileage;
+      }
+
+      saveLocalState();
+      renderAll();
+      document.getElementById('fuelLogForm').reset();
+      document.getElementById('fuelDate').value = localDateStr();
+      document.getElementById('fuelOctane').value = "92";
+      showToast("تم حفظ سجل التفويل بنجاح");
+    }
+
+    /* ========================================================
+       AI DASHBOARD SCANNER (GEMINI VISION)
+       ======================================================== */
+    function handleDashboardImageSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      // تسجيل التاريخ والوقت فوراً عند اختيار أو التقاط الصورة
+      const nowInfo = getCurrentDateTimeFormatted();
+      appState.lastOdoUpdateDate = nowInfo.full;
+      saveLocalState();
+      const tsBadge = document.getElementById('aiScanTimestampBadge');
+      if (tsBadge) tsBadge.textContent = nowInfo.full;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const previewArea = document.getElementById('aiDashboardPreviewArea');
+        const img = document.getElementById('dashboardImgPreview');
+        img.src = e.target.result;
+        previewArea.classList.remove('hidden');
+
+        dashboardScanBase64 = e.target.result.split(',')[1];
+        analyzeDashboardWithAI(dashboardScanBase64);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearDashboardImageScan() {
+      const previewArea = document.getElementById('aiDashboardPreviewArea');
+      if (previewArea) previewArea.classList.add('hidden');
+      const camIn = document.getElementById('dashboardCameraInput');
+      const galIn = document.getElementById('dashboardGalleryInput');
+      if (camIn) camIn.value = '';
+      if (galIn) galIn.value = '';
+      dashboardScanBase64 = null;
+      detectedMileageFromAI = null;
+    }
+
+    async function analyzeDashboardWithAI(base64Data) {
+      const loader = document.getElementById('aiScanLoading');
+      const outBox = document.getElementById('aiScanOutputBox');
+      const autoSavedBadge = document.getElementById('aiAutoSavedBadge');
+      loader.classList.remove('hidden');
+      outBox.classList.add('hidden');
+      if (autoSavedBadge) autoSavedBadge.classList.add('hidden');
+
+      if (!AI_CONFIGURED) {
+        loader.classList.add('hidden');
+        outBox.classList.remove('hidden');
+        detectedMileageFromAI = null;
+        document.getElementById('aiDetectedMileage').textContent = '—';
+        document.getElementById('aiDetectedWarnings').innerHTML = `<p class="text-rose-500 font-medium">• ${AI_NOT_CONFIGURED_MSG}</p>`;
+        showToast(AI_NOT_CONFIGURED_MSG);
+        return;
+      }
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const prompt = `حلل صورة طبلون السيارة بدقة واستخرج قراءة المسافة المقطوعة الكلية (ODO / Odometer) وليس عداد الرحلات (Trip A/B)، وأخرج JSON فقط بالصيغة:
+{"mileage": 0, "warnings": ["اسم اللمبة أو الرمز التحذيري المضاء إن وجد"]}`;
+
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+              ]
+            }]
+          })
+        });
+
+        const data = await res.json();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleanJson = text.replace(/```json/g, '').replace(/```/g, '').trim();
+        const parsed = JSON.parse(cleanJson);
+
+        detectedMileageFromAI = parseInt(parsed.mileage, 10) || 0;
+        document.getElementById('aiDetectedMileage').textContent = detectedMileageFromAI.toLocaleString();
+
+        // حفظ تلقائي لقراءة ODO إذا كانت قراءة صحيحة وليست أقل من المسجل
+        if (detectedMileageFromAI > 0) {
+          if (detectedMileageFromAI < (appState.currentKm || 0)) {
+            showToast(`القراءة المقروءة (${detectedMileageFromAI.toLocaleString()} كم) أقل من آخر قراءة مسجلة، ما اتحفظتش.`);
+          } else {
+            const nowInfo = getCurrentDateTimeFormatted();
+            appState.currentKm = detectedMileageFromAI;
+            appState.lastOdoUpdateDate = nowInfo.full;
+            saveLocalState();
+            renderAll();
+            if (autoSavedBadge) autoSavedBadge.classList.remove('hidden');
+            showToast(`تم حفظ عداد (${detectedMileageFromAI.toLocaleString()} كم) بتاريخ ${nowInfo.dateStr} تلقائياً!`);
+          }
+        }
+
+        const warnEl = document.getElementById('aiDetectedWarnings');
+        if (parsed.warnings && parsed.warnings.length > 0) {
+          warnEl.innerHTML = parsed.warnings.map(w => `<p class="text-rose-500 font-medium">• ${w}</p>`).join('');
+        } else {
+          warnEl.innerHTML = `<p class="text-emerald-600 dark:text-emerald-400">• لا توجد لمبات تحذيرية نشطة، الطبلون سليم تماماً.</p>`;
+        }
+
+        loader.classList.add('hidden');
+        outBox.classList.remove('hidden');
+      } catch (err) {
+        loader.classList.add('hidden');
+        outBox.classList.remove('hidden');
+        detectedMileageFromAI = null;
+        document.getElementById('aiDetectedMileage').textContent = '—';
+        document.getElementById('aiDetectedWarnings').innerHTML = `<p class="text-rose-500 font-medium">• تعذر التحليل التلقائي، ولم يتم عرض أي قراءة لأن التطبيق لم يقرأ الصورة. أدخل العداد يدويًا.</p>`;
+      }
+    }
+
+    function applyDetectedMileageToCar() {
+      if (detectedMileageFromAI !== null && detectedMileageFromAI >= 0) {
+        appState.currentKm = detectedMileageFromAI;
+        saveLocalState();
+        renderAll();
+        showToast("تم اعتماد قراءة الطبلون وتحديث العداد");
+      }
+    }
+
+    /* ========================================================
+       AI FUEL SCANNER (OCR)
+       ======================================================== */
+    function handleFuelImageSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      // تسجيل التاريخ فوراً في نموذج التعبئة عند التقاط أو رفع الصورة
+      const nowInfo = getCurrentDateTimeFormatted();
+      const fuelDateInput = document.getElementById('fuelDate');
+      if (fuelDateInput) fuelDateInput.value = nowInfo.dateStr;
+      const confEl = document.getElementById('fuelScanConfidence');
+      if (confEl) confEl.textContent = `تاريخ الالتقاط: ${nowInfo.full}`;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const previewArea = document.getElementById('fuelScanPreviewArea');
+        const img = document.getElementById('fuelScanImgPreview');
+        img.src = e.target.result;
+        previewArea.classList.remove('hidden');
+
+        fuelScanBase64 = e.target.result.split(',')[1];
+        analyzeFuelImageWithAI(fuelScanBase64);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearFuelImageScan() {
+      const previewArea = document.getElementById('fuelScanPreviewArea');
+      if (previewArea) previewArea.classList.add('hidden');
+      const camIn = document.getElementById('fuelCameraInput');
+      const galIn = document.getElementById('fuelGalleryInput');
+      if (camIn) camIn.value = '';
+      if (galIn) galIn.value = '';
+      fuelScanBase64 = null;
+      extractedFuelData = null;
+    }
+
+    async function analyzeFuelImageWithAI(base64Data) {
+      const loader = document.getElementById('fuelScanLoader');
+      const resBox = document.getElementById('fuelScanResultBox');
+      loader.classList.remove('hidden');
+      resBox.classList.add('hidden');
+
+      if (!AI_CONFIGURED) {
+        loader.classList.add('hidden');
+        resBox.classList.add('hidden');
+        extractedFuelData = null;
+        showToast(AI_NOT_CONFIGURED_MSG);
+        return;
+      }
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const prompt = `استخرج بيانات التعبئة وقراءة المسافة المقطوعة الكلية (ODO) من الصورة وأرجع JSON فقط:
+{"mileage": 0, "liters": 0, "cost": 0, "octane": "92"}`;
+
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+              ]
+            }]
+          })
+        });
+
+        const data = await res.json();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleanJson = text.replace(/```json/g, '').replace(/```/g, '').trim();
+        extractedFuelData = JSON.parse(cleanJson);
+
+        document.getElementById('scanExtractedKm').textContent = (extractedFuelData.mileage || 0) + ' كم';
+        // حفظ وتفريغ تلقائي لبيانات الوقود وعداد ODO مع التاريخ
+        const nowInfo = getCurrentDateTimeFormatted();
+        extractedFuelData.date = nowInfo.dateStr;
+        applyExtractedFuelData();
+        if (extractedFuelData.mileage && extractedFuelData.mileage > 0) {
+          appState.currentKm = parseInt(extractedFuelData.mileage, 10);
+          appState.lastOdoUpdateDate = nowInfo.full;
+          saveLocalState();
+          renderAll();
+        }
+
+        loader.classList.add('hidden');
+        resBox.classList.remove('hidden');
+      } catch (err) {
+        loader.classList.add('hidden');
+        resBox.classList.remove('hidden');
+        extractedFuelData = null;
+        document.getElementById('scanExtractedKm').textContent = '—';
+        document.getElementById('scanExtractedLiters').textContent = '—';
+        document.getElementById('scanExtractedCost').textContent = '—';
+        showToast('تعذرت قراءة الصورة. مفيش أي أرقام اتقريت، أدخلها يدويًا.');
+      }
+    }
+
+    function applyExtractedFuelData() {
+      if (!extractedFuelData) return;
+      const todayStr = localDateStr();
+      document.getElementById('fuelDate').value = extractedFuelData.date || todayStr;
+      if (extractedFuelData.mileage) document.getElementById('fuelKm').value = extractedFuelData.mileage;
+      if (extractedFuelData.liters) document.getElementById('fuelLiters').value = extractedFuelData.liters;
+      if (extractedFuelData.cost) document.getElementById('fuelCost').value = extractedFuelData.cost;
+      if (extractedFuelData.octane) document.getElementById('fuelOctane').value = extractedFuelData.octane;
+
+      showToast(`تم تفريغ البيانات والتاريخ (${document.getElementById('fuelDate').value}) في النموذج`);
+    }
+
+    /* ========================================================
+       FIRST-RUN SETUP (تاريخ الاستلام + العداد)
+       ======================================================== */
+    function openSetupModal() {
+      const modal = document.getElementById('setupModal');
+      if (!modal) return;
+      const kmInput = document.getElementById('setupKmInput');
+      const dateInput = document.getElementById('setupDateInput');
+      let baseline = appState.baselineDate;
+      if (!baseline && appState.agencyServices && appState.agencyServices.length > 0) {
+        const sorted = [...appState.agencyServices].sort((a, b) => new Date(b.date) - new Date(a.date));
+        baseline = sorted[0] ? sorted[0].date : null;
+      }
+      if (kmInput) kmInput.value = appState.currentKm || 0;
+      const lastKmInput = document.getElementById('setupLastKmInput');
+      if (lastKmInput) lastKmInput.value = (typeof appState.baselineKm === 'number') ? appState.baselineKm : '';
+      if (dateInput) dateInput.value = baseline || localDateStr();
+      modal.classList.remove('hidden');
+    }
+
+    function closeSetupModal() {
+      const modal = document.getElementById('setupModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function saveSetup() {
+      const km = parseInt(document.getElementById('setupKmInput').value, 10);
+      const lastKm = parseInt(document.getElementById('setupLastKmInput').value, 10);
+      const dateVal = document.getElementById('setupDateInput').value;
+      if (!isNaN(km) && km >= 0) appState.currentKm = km;
+      appState.baselineKm = isNaN(lastKm) ? null : lastKm;
+      if (dateVal) appState.baselineDate = dateVal;
+      appState.setupDone = true;
+      saveLocalState();
+      renderAll();
+      closeSetupModal();
+      showToast("تم حفظ الإعداد وضبط منبه الصيانة");
+    }
+
+    function applyAiConfigState() {
+      if (AI_CONFIGURED) return;
+      document.querySelectorAll('[data-ai-note]').forEach(el => el.classList.remove('hidden'));
+      const badge = document.getElementById('aiFuelBadge');
+      if (badge) {
+        badge.textContent = 'غير مهيّأة';
+        badge.className = 'text-[9px] bg-slate-400 text-white font-bold px-1.5 py-0.2 rounded font-mono';
+      }
+    }
+
+    /* ========================================================
+       TOAST NOTIFICATIONS
+       ======================================================== */
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      const toastMsg = document.getElementById('toastMsg');
+      if (!toast || !toastMsg) return;
+
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    /* ========================================================
+       BACKUP & GITHUB EXPORT / IMPORT
+       ======================================================== */
+    function exportDataBackup() {
+      const jsonStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `soueast_s05_backup_${localDateStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("تم تنزيل ملف النسخة الاحتياطية بنجاح");
+    }
+
+    function importDataBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && typeof parsed.currentKm !== 'undefined') {
+            appState = parsed;
+            saveLocalState();
+            renderAll();
+            showToast("تمت استعادة كافة البيانات بنجاح!");
+          } else {
+            showToast("ملف النسخة الاحتياطية غير صالح");
+          }
+        } catch (err) {
+          showToast("خطأ في قراءة ملف JSON");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetAllData() {
+      const ok = window.confirm("هيتسمح كل حاجة: العداد، سجلات صيانة التوكيل، سجلات التفويلة، الملاحظات، والشيك ليست. مفيش تراجع بعد كده.\n\nلو محتاج البيانات، اضغط إلغاء وصدّر نسخة احتياطية الأول.");
+      if (!ok) return;
+
+      appState.currentKm = 0;
+      appState.fuelLogs = [];
+      appState.notes = [];
+      appState.agencyServices = [];
+      appState.initialDate = localDateStr();
+      appState.baselineDate = null;
+      appState.baselineKm = null;
+      appState.setupDone = false;
+      appState.checklist = {};
+
+      saveLocalState();
+      renderAll();
+      showToast("تم تصفير وإعادة تعيين كافة بيانات السيارة");
+      openSetupModal();
+    }
+  </script>
+</body>
+</html>
+```
