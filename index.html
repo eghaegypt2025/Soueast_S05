@@ -1025,8 +1025,9 @@
        ======================================================== */
     const STORAGE_KEY = 'soueast_s05_care_state_v2';
 
-    // مفتاح Gemini غير مضبوط في هذه النسخة. لا تُعرض أي أرقام لم يقرأها التطبيق فعلاً.
-    const AI_CONFIGURED = false;
+    // القراءة الذكية عبر وسيط Cloudflare Worker (المفتاح محفوظ هناك كسر، مش في الصفحة).
+    const AI_PROXY = 'https://soueast-ai.eghaegypt2025.workers.dev/';
+    const AI_CONFIGURED = true;
     const AI_NOT_CONFIGURED_MSG = 'القراءة الذكية غير مهيّأة في هذه النسخة (مفتاح Gemini غير مضبوط). أدخل البيانات يدويًا.';
 
     const SCHEDULE_MILESTONES = [
@@ -1184,8 +1185,7 @@
       }
 
       try {
-        const apiKey = "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const apiUrl = AI_PROXY;
 
         const prompt = `
 أنت كبير مهندسي التشخيص والصيانة لسيارات ساويست (Soueast S05).
@@ -2109,8 +2109,7 @@
       }
 
       try {
-        const apiKey = "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const apiUrl = AI_PROXY;
 
         const prompt = `حلل صورة طبلون السيارة بدقة واستخرج قراءة المسافة المقطوعة الكلية (ODO / Odometer) وليس عداد الرحلات (Trip A/B)، وأخرج JSON فقط بالصيغة:
 {"mileage": 0, "warnings": ["اسم اللمبة أو الرمز التحذيري المضاء إن وجد"]}`;
@@ -2231,8 +2230,7 @@
       }
 
       try {
-        const apiKey = "";
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const apiUrl = AI_PROXY;
 
         const prompt = `استخرج بيانات التعبئة وقراءة المسافة المقطوعة الكلية (ODO) من الصورة وأرجع JSON فقط:
 {"mileage": 0, "liters": 0, "cost": 0, "octane": "92"}`;
