@@ -151,6 +151,8 @@
       }
     }
   </style>
+  <!-- [إضافة] الفحص الدوري السريع: تنسيقات إضافية فقط -->
+  <link rel="stylesheet" href="quickcheck.css">
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-[#0b0f17] dark:text-slate-100 antialiased selection:bg-orange-500 selection:text-white">
 
@@ -1061,7 +1063,7 @@
     const QUICK_CHECKLIST_TEMPLATE = [
       { id: 'chk_oil', title: 'فحص مستوى ولزوجة زيت المحرك (على البارد)', period: 'أسبوعياً' },
       { id: 'chk_coolant', title: 'فحص مستوى سائل التبريد في القربة الاحتياطية', period: 'أسبوعياً' },
-      { id: 'chk_tires', title: 'ضبط ضغط الإطارات الأربعة والإطار الاحتياطي (33-35 PSI)', period: 'كل أسبوعين' },
+      { id: 'chk_tires', title: 'ضبط ضغط الإطارات الأربعة والإطار الاحتياطي (<bdi dir="ltr">33-35 PSI</bdi>)', period: 'كل أسبوعين' },
       { id: 'chk_wiper', title: 'تزويد سائل مساحات الزجاج الأمامي والخلفي', period: 'أسبوعياً' },
       { id: 'chk_brake', title: 'التأكد من مستوى سائل الفرامل وعدم وجود تسريب', period: 'شهرياً' },
       { id: 'chk_lights', title: 'اختبار جميع الإضاءات الأمامية والخلفية وإشارات الانتظار', period: 'قبل السفر' },
@@ -2419,6 +2421,7 @@
       openSetupModal();
     }
   </script>
+  <!-- [إضافة] الفحص الدوري السريع: لوحة الشرح العملي لكل بند -->
+  <script src="quickcheck.js"></script>
 </body>
 </html>
-```
