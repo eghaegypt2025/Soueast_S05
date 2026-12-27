@@ -1,0 +1,210 @@
+/* ============================================================
+   الفحص الدوري السريع — تنسيقات إضافية فقط
+   لا تعدّل أي كلاس أو عنصر موجود في التطبيق.
+   ============================================================ */
+
+body.qc-lock { overflow: hidden; }
+
+/* ---------- زر «كيف أفحص؟» على كل صف ---------- */
+.qc-row { cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+.qc-row:hover { border-color: #cbd5e1; background-color: #f8fafc; }
+html.dark .qc-row:hover { border-color: #1e293b; background-color: #0d1220; }
+.qc-row:focus-visible { outline: 2px solid #f97316; outline-offset: 1px; }
+
+.qc-open {
+  display: inline-flex; align-items: center; gap: 3px;
+  flex: 0 0 auto;
+  margin-inline-start: 5px;
+  padding: 2.5px 6px;
+  border-radius: 7px;
+  border: 1px solid #fed7aa;
+  background: #fff7ed;
+  color: #c2410c;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.qc-open:hover { background: #ffedd5; border-color: #fdba74; }
+html.dark .qc-open { background: rgba(249,115,22,.12); border-color: rgba(249,115,22,.3); color: #fdba74; }
+html.dark .qc-open:hover { background: rgba(249,115,22,.2); }
+.qc-open-t { white-space: nowrap; }
+
+/* ---------- الغلاف واللوحة ---------- */
+.qc-overlay {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+@media (min-width: 640px) { .qc-overlay { align-items: center; padding: 16px; } }
+
+.qc-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(2, 6, 23, .55);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+
+.qc-sheet {
+  position: relative;
+  display: flex; flex-direction: column;
+  width: 100%;
+  max-height: 93vh;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 40px rgba(2, 6, 23, .28);
+  overflow: hidden;
+  animation: qc-up .22s ease-out;
+}
+@media (min-width: 640px) {
+  .qc-sheet { max-width: 560px; border-radius: 16px; max-height: 88vh; box-shadow: 0 24px 60px rgba(2,6,23,.35); }
+}
+html.dark .qc-sheet { background: #0c1119; border-color: #1e293b; }
+
+@keyframes qc-up { from { transform: translateY(18px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .qc-sheet { animation: none; } }
+
+/* ---------- الرأس ---------- */
+.qc-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  padding: 11px 12px 9px;
+  border-bottom: 1px solid #eef2f7;
+  background: #fff;
+}
+html.dark .qc-head { background: #0c1119; border-color: #1a2231; }
+
+.qc-title { font-size: 13px; font-weight: 800; color: #0f172a; line-height: 1.5; margin: 0; }
+html.dark .qc-title { color: #f1f5f9; }
+
+.qc-chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 6px; border-radius: 5px;
+  font-size: 9px; font-weight: 700;
+  border: 1px solid transparent;
+}
+.qc-chip-plain {
+  background: #f1f5f9; color: #475569; border-color: #e2e8f0;
+}
+html.dark .qc-chip-plain { background: #16202f; color: #94a3b8; border-color: #22303f; }
+
+.qc-x {
+  flex: 0 0 auto;
+  width: 26px; height: 26px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #64748b; background: #f8fafc; border: 1px solid #e8edf3;
+  cursor: pointer; font-size: 12px;
+}
+.qc-x:hover { color: #0f172a; background: #eef2f7; }
+html.dark .qc-x { background: #111a26; border-color: #1e293b; color: #94a3b8; }
+
+/* ---------- الجسم ---------- */
+.qc-body { padding: 10px 12px 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+.qc-intro { font-size: 11.5px; line-height: 1.95; color: #334155; margin: 0 0 9px; }
+html.dark .qc-intro { color: #cbd5e1; }
+
+/* الصورة */
+.qc-fig { margin: 0 0 10px; }
+.qc-img {
+  display: block; width: 100%; height: auto;
+  border-radius: 11px;
+  border: 1px solid #e2e8f0;
+  background: #0f172a;
+}
+html.dark .qc-img { border-color: #1e293b; }
+.qc-cap { display: flex; flex-direction: column; gap: 3px; margin-top: 5px; }
+.qc-cap-badge {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 9px; font-weight: 700;
+  color: #92400e; background: #fffbeb; border: 1px solid #fde68a;
+  padding: 1.5px 6px; border-radius: 5px;
+}
+html.dark .qc-cap-badge { color: #fcd34d; background: rgba(251,191,36,.1); border-color: rgba(251,191,36,.28); }
+.qc-cap-t { font-size: 9.5px; line-height: 1.7; color: #64748b; }
+html.dark .qc-cap-t { color: #94a3b8; }
+
+/* الأرقام الطبيعية */
+.qc-specs { display: grid; grid-template-columns: 1fr; gap: 5px; margin: 0 0 12px; }
+@media (min-width: 400px) { .qc-specs { grid-template-columns: 1fr 1fr; } }
+.qc-spec {
+  padding: 6px 8px; border-radius: 9px;
+  background: #f8fafc; border: 1px solid #e8edf3;
+}
+html.dark .qc-spec { background: #111a26; border-color: #1e293b; }
+.qc-spec-k { font-size: 9px; color: #64748b; margin-bottom: 2px; font-weight: 600; }
+html.dark .qc-spec-k { color: #94a3b8; }
+.qc-spec-v { font-size: 11px; color: #0f172a; font-weight: 700; line-height: 1.6; }
+html.dark .qc-spec-v { color: #e2e8f0; }
+
+/* الأقسام */
+.qc-sec { margin-bottom: 11px; padding: 9px 10px; border-radius: 11px; border: 1px solid #eef2f7; background: #fff; }
+html.dark .qc-sec { background: #0e141d; border-color: #1a2231; }
+.qc-sec-danger { background: #fff5f5; border-color: #fecdd3; }
+html.dark .qc-sec-danger { background: rgba(244,63,94,.07); border-color: rgba(244,63,94,.25); }
+.qc-sec-add { background: #f2fdf7; border-color: #bbf7d0; }
+html.dark .qc-sec-add { background: rgba(16,185,129,.07); border-color: rgba(16,185,129,.22); }
+.qc-sec-mis { background: #fffbeb; border-color: #fde68a; }
+html.dark .qc-sec-mis { background: rgba(245,158,11,.07); border-color: rgba(245,158,11,.22); }
+
+.qc-h3 { font-size: 11px; font-weight: 800; margin: 0 0 7px; display: flex; align-items: center; gap: 5px; color: #1e293b; }
+html.dark .qc-h3 { color: #e2e8f0; }
+.qc-h3 i { font-size: 10px; }
+
+/* الخطوات */
+.qc-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.qc-step { display: flex; align-items: flex-start; gap: 7px; }
+.qc-step-n {
+  flex: 0 0 auto;
+  width: 17px; height: 17px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 9px; font-weight: 800; font-family: 'JetBrains Mono', monospace;
+  margin-top: 1px;
+}
+.qc-step-t { font-size: 11.5px; line-height: 1.95; color: #1e293b; }
+html.dark .qc-step-t { color: #dbe3ee; }
+
+/* القوائم */
+.qc-ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.qc-li { position: relative; padding-inline-start: 12px; font-size: 11px; line-height: 1.9; color: #1e293b; }
+html.dark .qc-li { color: #dbe3ee; }
+.qc-li::before {
+  content: ''; position: absolute; inset-inline-start: 2px; top: 8px;
+  width: 4px; height: 4px; border-radius: 50%; background: #94a3b8;
+}
+.qc-ul-danger .qc-li { color: #7f1d1d; }
+html.dark .qc-ul-danger .qc-li { color: #fda4af; }
+.qc-ul-danger .qc-li::before { background: #f43f5e; }
+
+/* ملاحظة المصدر */
+.qc-note {
+  display: flex; align-items: flex-start; gap: 4px;
+  font-size: 9px; line-height: 1.8; color: #64748b;
+  padding: 7px 8px; border-radius: 8px;
+  background: #f8fafc; border: 1px dashed #dbe3ec;
+  margin: 0;
+}
+html.dark .qc-note { background: #0e141d; border-color: #1e293b; color: #94a3b8; }
+
+/* ---------- التذييل ---------- */
+.qc-foot {
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #eef2f7; background: #fff;
+}
+html.dark .qc-foot { background: #0c1119; border-color: #1a2231; }
+
+.qc-btn-ghost {
+  flex: 1; padding: 9px 10px; border-radius: 9px;
+  background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0;
+  font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+html.dark .qc-btn-ghost { background: #16202f; color: #cbd5e1; border-color: #22303f; }
+
+.qc-btn-main {
+  flex: 1.4; padding: 9px 10px; border-radius: 9px;
+  background: #f97316; color: #fff; border: 1px solid #ea580c;
+  font-size: 11.5px; font-weight: 800; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.qc-btn-main:hover { background: #ea580c; }
