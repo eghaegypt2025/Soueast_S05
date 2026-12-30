@@ -441,6 +441,7 @@
               </h2>
               <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">التقط صورة لشاشة العدادات (طبلون السيارة)، ليقوم الذكاء الاصطناعي بقراءة الكيلومترات وفحص اللمبات التحذيرية تلقائياً.</p>
               <p data-ai-note class="hidden text-[10px] font-bold text-amber-600 dark:text-amber-400 mt-1"><i class="fa-solid fa-circle-info"></i> القراءة الذكية غير مهيّأة في هذه النسخة، فالصورة مش هتتقري. عدّل العداد يدويًا من زر «تعديل العداد» فوق.</p>
+              <p data-ai-status class="text-[10px] font-bold mt-1 text-slate-400 dark:text-slate-500">حالة الخدمة: لم تُختبر بعد</p>
             </div>
             <div class="flex items-center gap-2">
               <input type="file" id="dashboardCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleDashboardImageSelected(event)">
@@ -591,6 +592,7 @@
                 </div>
                 <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">التقط صورة لشاشة السائق بعد التفويل أو لشاشة مضخة البنزين ليتم استخراج العداد واللترات والتكلفة وتعبئتها تلقائياً.</p>
                 <p data-ai-note class="hidden text-[10px] font-bold text-amber-600 dark:text-amber-400 mt-1"><i class="fa-solid fa-circle-info"></i> القراءة الذكية غير مهيّأة في هذه النسخة، والصور مش هتتقري. سجّل التفويلة يدويًا من الفورم تحت.</p>
+                <p data-ai-status class="text-[10px] font-bold mt-1 text-slate-400 dark:text-slate-500">حالة الخدمة: لم تُختبر بعد</p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -1030,7 +1032,9 @@
     // القراءة الذكية عبر وسيط Cloudflare Worker (المفتاح محفوظ هناك كسر، مش في الصفحة).
     const AI_PROXY = 'https://soueast-ai.eghaegypt2025.workers.dev/';
     const AI_CONFIGURED = true;
-    const AI_NOT_CONFIGURED_MSG = 'القراءة الذكية غير مهيّأة في هذه النسخة (مفتاح Gemini غير مضبوط). أدخل البيانات يدويًا.';
+    const APP_BUILD = '2026-12-30';
+    const AI_TIMEOUT_MS = 60000; // أقصى مدة لطلب واحد قبل ما نعلن فشل الاتصال
+    const AI_NOT_CONFIGURED_MSG = 'خدمة القراءة الذكية غير متاحة الآن. أدخل البيانات يدويًا.';
 
     const SCHEDULE_MILESTONES = [
       { km: 1000, months: 8 },
@@ -1208,7 +1212,7 @@
 }
 `;
 
-        const res = await fetch(apiUrl, {
+        const res = await aiFetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -2116,7 +2120,7 @@
         const prompt = `حلل صورة طبلون السيارة بدقة واستخرج قراءة المسافة المقطوعة الكلية (ODO / Odometer) وليس عداد الرحلات (Trip A/B)، وأخرج JSON فقط بالصيغة:
 {"mileage": 0, "warnings": ["اسم اللمبة أو الرمز التحذيري المضاء إن وجد"]}`;
 
-        const res = await fetch(apiUrl, {
+        const res = await aiFetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -2237,7 +2241,7 @@
         const prompt = `استخرج بيانات التعبئة وقراءة المسافة المقطوعة الكلية (ODO) من الصورة وأرجع JSON فقط:
 {"mileage": 0, "liters": 0, "cost": 0, "octane": "92"}`;
 
-        const res = await fetch(apiUrl, {
+        const res = await aiFetch(apiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -2329,6 +2333,38 @@
       renderAll();
       closeSetupModal();
       showToast("تم حفظ الإعداد وضبط منبه الصيانة");
+    }
+
+    // سطر حالة الخدمة داخل كروت الذكاء الاصطناعي
+    function setAiStatus(state, detail) {
+      const map = {
+        ok: ['text-emerald-600 dark:text-emerald-400', 'fa-circle-check', 'الخدمة متصلة'],
+        busy: ['text-amber-600 dark:text-amber-400', 'fa-circle-notch fa-spin', 'جارٍ الاتصال'],
+        error: ['text-rose-600 dark:text-rose-400', 'fa-triangle-exclamation', 'الخدمة غير متاحة']
+      };
+      const conf = map[state] || map.error;
+      document.querySelectorAll('[data-ai-status]').forEach(el => {
+        el.className = 'text-[10px] font-bold mt-1 flex items-center gap-1.5 ' + conf[0];
+        el.innerHTML = '<i class="fa-solid ' + conf[1] + '"></i> ' + conf[2] + (detail ? ' — ' + detail : '');
+      });
+    }
+
+    // كل طلبات الذكاء الاصطناعي تمر من هنا: مهلة محددة + فحص رد الخدمة + رسالة واضحة
+    async function aiFetch(url, opts) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), AI_TIMEOUT_MS);
+      setAiStatus('busy');
+      try {
+        const res = await fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setAiStatus('ok', 'آخر قراءة ' + new Date().toTimeString().slice(0, 5));
+        return res;
+      } catch (e) {
+        setAiStatus('error', e && e.name === 'AbortError' ? 'انتهت المهلة' : 'تعذر الاتصال');
+        throw e;
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     function applyAiConfigState() {
@@ -2423,5 +2459,7 @@
   </script>
   <!-- [إضافة] الفحص الدوري السريع: لوحة الشرح العملي لكل بند -->
   <script src="quickcheck.js"></script>
+  <div class="fixed bottom-1 left-2 text-[9px] text-slate-400 font-mono z-40 select-none" id="appBuildStamp">الإصدار <span dir="ltr">2026-12-30</span></div>
 </body>
 </html>
+
